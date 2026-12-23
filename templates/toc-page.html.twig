@@ -1,4 +1,7 @@
-{% extends 'partials/base.html.twig' %} {% block content %}
+{% extends 'partials/base.html.twig' %} {% block content %}{% if config.theme.look != 'classic' %}
+    <div class="toc-page">{{ page.content|raw }}</div>
+    {% include 'partials/pond/neighbours.html.twig' %}
+{% else %}
 <div class="content-header">
     <div class="main-content-header-bg">
     {% if page.parent.menu != 'Pages' %}
@@ -16,4 +19,4 @@
         </div>
     </div>
 </div>
-{% endblock %}
+{% endif %}{% endblock %}

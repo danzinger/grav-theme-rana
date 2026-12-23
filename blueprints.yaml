@@ -1,15 +1,15 @@
 name: Rana
 slug: rana
 type: theme
-version: 1.0.9
-description: A simple app-like mobile first and content-focused Grav theme which is also optimized for large screens.
+version: 2.0.0
+description: A website that lives. For shops, salons, food stalls, travel, classes and handbooks. Every name grows its own pond, and a frog lives in it.
 icon: rebel
 author:
   name: Matthias Danzinger
   email: matthias.danzinger@gmail.com
 homepage: https://github.com/danzinger/grav-theme-rana
 demo: https://demo.matthiasdanzinger.at/rana
-keywords: grav, theme, mobile, app-like
+keywords: grav, theme, mobile, app-like, shop, business, restaurant, salon, travel, timeline, handbook, documentation, dark
 bugs: https://github.com/danzinger/grav-theme-rana/issues
 readme: https://github.com/danzinger/grav-theme-rana/blob/master/README.md
 license: MIT
@@ -19,6 +19,57 @@ compatibility:
 form:
   validation: loose
   fields:
+    sec0:
+      type: section
+      title: Look
+      underline: true
+      fields:
+        look:
+          type: select
+          label: Look
+          help: Pond draws a living pond for every page from its title. Classic is the look of Rana 1.
+          default: pond
+          options:
+            pond: Pond
+            classic: Classic (Rana 1)
+        palette:
+          type: select
+          label: Colours
+          help: Only for the look "Pond". A page can have its own colours, on its tab "Header" or "Start".
+          default: pond
+          options:
+            pond: Pond
+            mango: Mango
+            hibiscus: Hibiscus
+            chili: Chili
+            midnight: Midnight
+            jade: Jade
+            festival: Festival
+            lilac: Lilac
+            ink: Ink
+        scheme:
+          type: select
+          label: Light or dark
+          help: Only for the look "Pond". Visitors can switch at the bottom of the menu.
+          default: auto
+          options:
+            auto: Like the visitor's device
+            light: Light
+            dark: Dark
+        custom_logo:
+          type: file
+          label: Your logo
+          help: Instead of the frog. Only for the look "Pond".
+          size: large
+          destination: 'user://images/logo'
+          multiple: false
+          limit: 1
+          accept:
+            - image/*
+        footer_text:
+          type: text
+          label: Text at the bottom
+          help: Empty means the name of your site
     sec1:
       type: section
       title: Basic Settings

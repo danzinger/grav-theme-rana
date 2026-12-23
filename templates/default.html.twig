@@ -1,6 +1,10 @@
 {% extends 'partials/base.html.twig' %}
 
-{% block content %}
+{% block content %}{% if config.theme.look != 'classic' %}
+    {{ page.content|raw }}
+    {% include 'partials/pond/tiles.html.twig' %}
+    {% include 'partials/pond/neighbours.html.twig' %}
+{% else %}
     <div class="content-header">
         <div class="main-content-header-bg">
         {% if page.parent.menu != 'Pages' %}
@@ -15,4 +19,4 @@
         {{ page.content|raw }}&nbsp;
         {# &nbsp; solves strange hard to track bug #}
     </div> 
-{% endblock %} 
+{% endif %}{% endblock %}

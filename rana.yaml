@@ -1,14 +1,20 @@
 enabled: true
-title_in_menu: "<div style='font-size: 25px'>advanced<br>calculus</div><span style='font-size: 50px;padding-top:7px;'>2</span>"
+# "pond" or "classic" (the look of Rana 1)
+look: pond
+# Colours: pond, mango, hibiscus, chili, midnight, jade, festival, lilac, ink
+palette: pond
+# auto (like the visitor's device), light or dark
+scheme: auto
+title_in_menu: ''
 top_left_icon: fas fa-home
 parents_routable: false
 desktop_mode: false
 desktop_min_width: 1170
 # TNT-SEARCH PLUGIN CONFIG
-placeholder: 'Search...'
+placeholder: ''
 # FOOTER
 footer_icon: 'fab fa-grav fa-2x'
-footer_text: 'GRAV Theme Rana'
+footer_text: ''
 # MARKDOWN-NOTICES-TEXT
 notice:
     yellow: "Info"

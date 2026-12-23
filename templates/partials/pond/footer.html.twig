@@ -1,0 +1,3 @@
+<footer class="footer{{ shop ? ' after-visit' }}">
+    <a href="{{ rana.home.url ?: base_url ?: '/' }}">{% include 'partials/pond/frog.html.twig' %}<span{% if not config.theme.footer_text %} data-site-name{% endif %}>{{ config.theme.footer_text and not rana.mini ? config.theme.footer_text : rana.name }}</span></a>
+</footer>

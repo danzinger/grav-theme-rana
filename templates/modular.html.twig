@@ -1,6 +1,11 @@
 {% extends 'partials/base.html.twig' %}
 
-{% block content %}
+{% block content %}{% if config.theme.look != 'classic' %}
+    {{ page.content|raw }}
+    {% for module in page.collection() %}{{ module.content|raw }}{% endfor %}
+    {% include 'partials/pond/tiles.html.twig' %}
+    {% include 'partials/pond/neighbours.html.twig' %}
+{% else %}
     <div class="content-header">
         <div class="main-content-header-bg">
         {% if page.parent.menu != 'Pages' %}
@@ -18,4 +23,4 @@
             {{ module.content|raw }} 
         {% endfor %}
     </div> 
-{% endblock %} 
+{% endif %}{% endblock %}

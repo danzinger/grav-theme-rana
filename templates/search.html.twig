@@ -1,6 +1,9 @@
 {% extends 'partials/base.html.twig' %}
+{% set headline = config.theme.look != 'classic' ? 'THEME_RANA.SEARCH'|t : '' %}
 
-{% block content %}
+{% block content %}{% if config.theme.look != 'classic' %}
+    {% include 'partials/tntsearch.html.twig' with {in_page: true, placeholder: config.theme.placeholder ?: 'THEME_RANA.SEARCH_HINT'|t} %}
+{% else %}
     <div class="content-header">
         <div class="main-content-header-bg">
             <div  class="main-content-header-bg-text">Search</div>
@@ -13,4 +16,4 @@
             {% include 'partials/tntsearch.html.twig' with { in_page: true }%}
         </div>
     </div>
-{% endblock %} 
+{% endif %}{% endblock %}

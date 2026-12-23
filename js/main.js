@@ -89,7 +89,3 @@ slideout
         this.panel.classList.remove('panel-open');
         this.panel.classList.remove('panel-translating');
     });
-// Uncomment to have the menu opend on page load. For development...
-// $(document).ready(function() {
-//     slideout.toggle();
-// });

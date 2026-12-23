@@ -1,0 +1,64 @@
+{# The frame of the "Pond" look. The block "content" of the page arrives here as "inner" #}
+{% set scheme = config.theme.scheme in ['light', 'dark'] ? config.theme.scheme : 'light dark' %}
+{% set shop = page.template == 'shop' %}
+{% set title = headline ?: (rana.is_home and page.title|lower == 'home' ? rana.name : page.title) %}
+{% set contact = rana.contact %}
+{% set phone = contact.phone|default('')|regex_replace('/[^0-9+]/', '') %}
+{% set whatsapp = contact.whatsapp|default('')|regex_replace('/[^0-9]/', '') %}
+{% set map = contact.map ?: (contact.address ? 'https://www.google.com/maps/search/?api=1&query=' ~ contact.address|striptags|replace({"\n": ' '})|url_encode) %}
+{% set side = rana.menu == 'side' and not shop %}
+<!DOCTYPE html>
+<html lang="{{ grav.language.getActive ?: theme_config.default_lang ?: config.site.default_lang ?: 'en' }}" data-palette="{{ rana.palette|default('pond')|e('html_attr') }}">
+<head>
+    <meta charset="utf-8">
+    <title>{{ title|striptags|e('html') }}{% if rana.name and title != rana.name %} | {{ rana.name|striptags|e('html') }}{% endif %}</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#a3d3d1">
+    <meta name="color-scheme" content="{{ scheme }}">
+    <script>try { document.querySelector('meta[name="color-scheme"]').content = localStorage.getItem('rana-scheme') || '{{ scheme }}'; } catch (e) {}</script>
+    {% include 'partials/metadata.html.twig' %}
+    {% if page.header.header_text and not page.metadata.description %}<meta name="description" content="{{ page.header.header_text|striptags|e('html_attr') }}">{% endif %}
+
+    <link rel="icon" type="image/svg+xml" href="{{ url('theme://images/frog.svg') }}">
+    <link rel="canonical" href="{{ page.url(true, true) }}">
+    <link rel="preload" href="{{ url('theme://fonts/rubik-normal-latin.woff2') }}" as="font" type="font/woff2" crossorigin>
+    {% do assets.addCss('theme://css/pond.css', {priority: 99, pipeline: false}) %}
+    {% if url('theme://css/custom.css') %}{% do assets.addCss('theme://css/custom.css', {priority: 70, pipeline: false}) %}{% endif %}
+    {% do assets.addJs('jquery', 100) %}
+    {% do assets.addJs('theme://js/vendor/slideoutjs/slideout.min.js', {group: 'bottom'}) %}
+    {% do assets.addJs('theme://js/vendor/metismenu/metismenu.min.js', {group: 'bottom'}) %}
+    {% do assets.addJs('theme://js/main.js', {group: 'bottom'}) %}
+    {% do assets.addJs('theme://js/pond.js', {group: 'bottom'}) %}
+    {% do assets.addJs('theme://js/shore.js', {group: 'bottom'}) %}
+    {{ assets.css()|raw }}
+    {{ assets.js()|raw }}
+    <style>
+        {% for color, word in config.theme.notice %}.notices.{{ color }} { --notice-word: "{{ word }}"; }
+        {% endfor %}
+        {% if side %}@media (min-width: {{ config.theme.desktop_min_width|default(1170) }}px) {
+            .side-menu .slideout-menu { display: flex; z-index: 2; }
+            .side-menu .slideout-panel { margin-right: 310px; }
+            .side-menu .menu-button { display: none; }
+        }{% endif %}
+    </style>
+</head>
+<body class="rana{{ side ? ' side-menu' }}{{ rana.is_home ? ' is-home' }}{{ phone or whatsapp or map ? ' has-phone-bar' }}">
+    <div class="main-nav" id="menu">{% include 'partials/pond/menu.html.twig' %}</div>
+
+    <div class="panel" id="panel">
+        {% include 'partials/pond/header.html.twig' %}
+        <main class="{{ shop ? 'shop' : 'content' }}">{{ inner|raw }}</main>
+        {% include 'partials/pond/footer.html.twig' %}
+    </div>
+
+    {% if phone or whatsapp or map %}
+    <nav class="phone-bar" aria-label="{{ 'THEME_RANA.CONTACT'|t }}">
+        {% if phone %}<a href="tel:{{ phone }}">{% include 'partials/pond/icon.html.twig' with {icon: 'call'} %}{{ 'THEME_RANA.CALL'|t }}</a>{% endif %}
+        {% if whatsapp %}<a href="https://wa.me/{{ whatsapp }}" rel="noopener">{% include 'partials/pond/icon.html.twig' with {icon: 'whatsapp'} %}{{ 'THEME_RANA.WHATSAPP'|t }}</a>{% endif %}
+        {% if map %}<a href="{{ map|e('html_attr') }}" rel="noopener">{% include 'partials/pond/icon.html.twig' with {icon: 'map'} %}{{ 'THEME_RANA.DIRECTIONS'|t }}</a>{% endif %}
+    </nav>
+    {% endif %}
+
+    {{ assets.js('bottom')|raw }}
+</body>
+</html>

@@ -1,3 +1,13 @@
+# v2.0.0
+##  12/23/2026
+
+1. [](#new)
+    * Pond draws lily pads from each title. Choose a frog, nine colour palettes and a light or dark appearance.
+    * Shop window pages combine products, prices, a timeline, photos and opening hours. Add contact details to enable calls and WhatsApp orders.
+    * Seven example businesses and an illustrated frog guide. Each can have its own navigation.
+1. [](#improved)
+    * The new look serves Rubik locally. Package upgrades from Rana 1 select Classic to preserve the old layout.
+
 # v1.0.9
 ##  12/23/2026
 

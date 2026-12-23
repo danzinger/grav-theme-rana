@@ -1,4 +1,5 @@
 {% set theme_config = attribute(config.themes, config.system.pages.theme) %}
+{% if config.theme.look != 'classic' %}{% include 'partials/pond/base.html.twig' with {inner: block('content')} %}{% else %}
 <!DOCTYPE html>
 <html lang="{{ grav.language.getActive ?: theme_config.default_lang ?: config.site.default_lang }}">
 <head>
@@ -62,3 +63,4 @@
 
 </body>
 </html>
+{% endif %}

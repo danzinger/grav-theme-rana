@@ -1,0 +1,62 @@
+en:
+  THEME_RANA:
+    MENU: Menu
+    SEARCH: Search
+    SEARCH_HINT: What are you looking for?
+    HOME: Home
+    PAGES: Pages
+    PREVIOUS: Previous
+    NEXT: Next
+    LIGHT: Light colours
+    DARK: Dark colours
+    ERROR: This pond is empty
+    ERROR_TEXT: The page does not exist, or it has moved.
+    ERROR_BACK: Back to the start
+    PRODUCTS: What we have
+    JOURNEY: Step by step
+    PRICES: Prices
+    GALLERY: Photos
+    HOURS: Opening hours
+    CONTACT: Contact
+    VISIT: Visit us
+    CALL: Call
+    WHATSAPP: WhatsApp
+    DIRECTIONS: Directions
+    EMAIL: Email
+    ORDER: Order on WhatsApp
+    ORDER_TEXT: "Hello, I would like: %s"
+    OPEN: Open now
+    OPEN_UNTIL: "Open now, until %s"
+    CLOSED: Closed now
+    CLOSE: Close
+de:
+  THEME_RANA:
+    MENU: Menü
+    SEARCH: Suche
+    SEARCH_HINT: Was suchst du?
+    HOME: Start
+    PAGES: Seiten
+    PREVIOUS: Zurück
+    NEXT: Weiter
+    LIGHT: Helle Farben
+    DARK: Dunkle Farben
+    ERROR: Dieser Teich ist leer
+    ERROR_TEXT: Diese Seite gibt es nicht, oder sie ist umgezogen.
+    ERROR_BACK: Zurück zum Start
+    PRODUCTS: Unser Angebot
+    JOURNEY: Schritt für Schritt
+    PRICES: Preise
+    GALLERY: Fotos
+    HOURS: Öffnungszeiten
+    CONTACT: Kontakt
+    VISIT: Besuch uns
+    CALL: Anrufen
+    WHATSAPP: WhatsApp
+    DIRECTIONS: Weg zu uns
+    EMAIL: E-Mail
+    ORDER: Über WhatsApp bestellen
+    ORDER_TEXT: "Hallo, ich hätte gern: %s"
+    OPEN: Jetzt geöffnet
+    OPEN_UNTIL: "Jetzt geöffnet, bis %s"
+    CLOSED: Jetzt geschlossen
+    CLOSE: Schließen

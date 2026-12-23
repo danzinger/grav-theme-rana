@@ -1,0 +1,10 @@
+{# Links to the filled in sections of a "Shop window" page #}
+{% set front = rana.home %}
+{% if front.template == 'shop' %}
+{% set to = rana.is_home ? '' : front.url %}
+{% for key in ['products', 'journey', 'prices', 'gallery'] %}
+    {% set part = attribute(front.header, key) %}
+    {% if part.items %}<li><a href="{{ to }}#{{ key }}">{{ part.menu ?: part.title ?: ('THEME_RANA.' ~ key|upper)|t }}</a></li>{% endif %}
+{% endfor %}
+{% if front.header.hours.items or front.header.contact %}<li><a href="{{ to }}#visit">{{ front.header.contact.title ?: 'THEME_RANA.VISIT'|t }}</a></li>{% endif %}
+{% endif %}

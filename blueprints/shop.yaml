@@ -1,0 +1,335 @@
+title: Shop window
+'@extends':
+  type: default
+  context: blueprints://pages
+
+form:
+  fields:
+    tabs:
+      type: tabs
+      active: 1
+      fields:
+        rana:
+          type: tab
+          title: Start
+          fields:
+            header.header_text:
+              type: textarea
+              label: Text below the name
+              rows: 2
+            header.place:
+              type: text
+              label: Town
+              placeholder: Rajshahi, Bangladesh
+            header.header_image:
+              type: filepicker
+              label: Big photo on the water
+              help: "Upload photos on the first tab, then choose one here. Without a photo you see only the pond."
+              folder: 'self@'
+              preview_images: true
+              accept:
+                - .jpg
+                - .jpeg
+                - .png
+                - .webp
+            header.header_alt:
+              type: text
+              label: What is on the photo
+              help: "For visitors who cannot see it"
+            header.frog:
+              type: select
+              label: Who lives in this pond
+              default: ''
+              options:
+                '': Surprise me
+                tree: Tree frog, bright green
+                green: Water frog, green with spots
+                common: Common frog, brown
+                moor: Moor frog, blue
+                toad: Toad
+            header.palette:
+              type: select
+              label: Colours of this page
+              default: ''
+              options:
+                '': Like the rest of the site
+                pond: Pond
+                mango: Mango
+                hibiscus: Hibiscus
+                chili: Chili
+                midnight: Midnight
+                jade: Jade
+                festival: Festival
+                lilac: Lilac
+                ink: Ink
+        goods:
+          type: tab
+          title: Products
+          fields:
+            goods_note:
+              type: display
+              size: large
+              label: ''
+              content: "What you sell. Every product gets a button that opens WhatsApp with the order already written. Leave this tab empty and visitors do not see it."
+            header.products.title:
+              type: text
+              label: Heading
+              placeholder: "Fresh today"
+            header.products.text:
+              type: text
+              label: Text below
+              placeholder: "Send your order, collect it ten minutes later."
+            header.products.order:
+              type: toggle
+              label: Order on WhatsApp
+              help: "Needs your WhatsApp number on the tab Contact"
+              default: 1
+              highlight: 1
+              options:
+                1: PLUGIN_ADMIN.YES
+                0: PLUGIN_ADMIN.NO
+              validate:
+                type: bool
+            header.products.items:
+              type: list
+              style: vertical
+              label: Products
+              btnLabel: Add a product
+              collapsed: true
+              fields:
+                .name:
+                  type: text
+                  label: Name
+                .price:
+                  type: text
+                  label: Price
+                  help: "Write it the way you say it, with the currency"
+                .text:
+                  type: textarea
+                  label: Text
+                  rows: 2
+                .image:
+                  type: filepicker
+                  label: Photo
+                  folder: 'self@'
+                  preview_images: true
+                  accept:
+                    - .jpg
+                    - .jpeg
+                    - .png
+                    - .webp
+        way:
+          type: tab
+          title: Step by step
+          fields:
+            way_note:
+              type: display
+              size: large
+              label: ''
+              content: "A trip day by day, a timetable, or how you make something. A frog hops from one step to the next while the visitor scrolls."
+            header.journey.title:
+              type: text
+              label: Heading
+              placeholder: "Nine days"
+            header.journey.text:
+              type: text
+              label: Text below
+              placeholder: "Scroll along the way."
+            header.journey.items:
+              type: list
+              style: vertical
+              label: Steps
+              btnLabel: Add a step
+              collapsed: true
+              fields:
+                .when:
+                  type: text
+                  label: When
+                  placeholder: "Day 1"
+                .title:
+                  type: text
+                  label: Title
+                .text:
+                  type: textarea
+                  label: Text
+                  rows: 3
+                .image:
+                  type: filepicker
+                  label: Photo
+                  folder: 'self@'
+                  preview_images: true
+                  accept:
+                    - .jpg
+                    - .jpeg
+                    - .png
+                    - .webp
+        costs:
+          type: tab
+          title: Prices
+          fields:
+            costs_note:
+              type: display
+              size: large
+              label: ''
+              content: "A list of prices, like the board on the wall."
+            header.prices.title:
+              type: text
+              label: Heading
+              placeholder: "Prices"
+            header.prices.text:
+              type: text
+              label: Text below
+              placeholder: "Wash and head massage are always included."
+            header.prices.items:
+              type: list
+              style: vertical
+              label: Prices
+              btnLabel: Add a price
+              collapsed: true
+              fields:
+                .group:
+                  type: text
+                  label: Group
+                  help: "Prices with the same group stand together, for example Women, Men, Children"
+                .name:
+                  type: text
+                  label: Name
+                .text:
+                  type: text
+                  label: Small text
+                .price:
+                  type: text
+                  label: Price
+        pictures:
+          type: tab
+          title: Photos
+          fields:
+            pictures_note:
+              type: display
+              size: large
+              label: ''
+              content: "Upload your photos on the first tab, then add them here."
+            header.gallery.title:
+              type: text
+              label: Heading
+              placeholder: "In the studio"
+            header.gallery.items:
+              type: list
+              style: vertical
+              label: Photos
+              btnLabel: Add a photo
+              collapsed: false
+              fields:
+                .image:
+                  type: filepicker
+                  label: Photo
+                  folder: 'self@'
+                  preview_images: true
+                  accept:
+                    - .jpg
+                    - .jpeg
+                    - .png
+                    - .webp
+                .text:
+                  type: text
+                  label: What is on the photo
+        open:
+          type: tab
+          title: Opening hours
+          fields:
+            open_note:
+              type: display
+              size: large
+              label: ''
+              content: "Visitors see whether you are open right now."
+            header.hours.title:
+              type: text
+              label: Heading
+              placeholder: "Opening hours"
+            header.hours.items:
+              type: list
+              style: vertical
+              label: Hours
+              btnLabel: Add a line
+              collapsed: false
+              fields:
+                .from:
+                  type: select
+                  label: From
+                  options:
+                    1: Monday
+                    2: Tuesday
+                    3: Wednesday
+                    4: Thursday
+                    5: Friday
+                    6: Saturday
+                    7: Sunday
+                .to:
+                  type: select
+                  label: To
+                  options:
+                    1: Monday
+                    2: Tuesday
+                    3: Wednesday
+                    4: Thursday
+                    5: Friday
+                    6: Saturday
+                    7: Sunday
+                .open:
+                  type: text
+                  label: Opens
+                  placeholder: "09:00"
+                .close:
+                  type: text
+                  label: Closes
+                  placeholder: "19:00"
+            header.hours.note:
+              type: text
+              label: Note
+              placeholder: "Closed on Mondays"
+            header.hours.timezone:
+              type: select
+              label: Time zone
+              help: "Where your shop is, so that \"Open now\" is right for everybody"
+              size: medium
+              data-options@: '\Grav\Common\Utils::timezones'
+              default: ''
+              options:
+                '': Like the site
+        reach:
+          type: tab
+          title: Contact
+          fields:
+            reach_note:
+              type: display
+              size: large
+              label: ''
+              content: "Fill in what you have. On phones, Call, WhatsApp and Directions stay at the bottom of the screen."
+            header.contact.title:
+              type: text
+              label: Heading
+              placeholder: "Come by"
+            header.contact.phone:
+              type: text
+              label: Phone
+              placeholder: "+880 0000 000000"
+            header.contact.whatsapp:
+              type: text
+              label: WhatsApp
+              help: "With the country code, starting with +"
+            header.contact.email:
+              type: text
+              label: Email
+              placeholder: "hello@example.com"
+            header.contact.instagram:
+              type: text
+              label: Instagram
+              placeholder: "your.name"
+            header.contact.address:
+              type: textarea
+              label: Address
+              rows: 3
+            header.contact.map:
+              type: text
+              label: Link to a map
+              help: "Optional. Without it, the button looks for your address on Google Maps."

@@ -1,6 +1,10 @@
 {% extends 'partials/base.html.twig' %}
+{% set headline = config.theme.look != 'classic' ? 'THEME_RANA.ERROR'|t : '' %}
 
-{% block content %}
+{% block content %}{% if config.theme.look != 'classic' %}
+    <p class="big">{{ 'THEME_RANA.ERROR_TEXT'|t }}</p>
+    <p><a class="button" href="{{ rana.home.url ?: base_url ?: '/' }}">{{ 'THEME_RANA.ERROR_BACK'|t }}</a></p>
+{% else %}
     <div class="content-header">
         <div class="main-content-header-bg">
             <div  class="main-content-header-bg-text">Error!</div>
@@ -10,4 +14,4 @@
         <h1 class="default-header">Error!</h1>
         {{ page.content|raw }}&nbsp;
     </div>
-{% endblock %}
+{% endif %}{% endblock %}
