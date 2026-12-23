@@ -1,3 +1,9 @@
+# v1.0.8
+##  12/23/2026
+
+1. [](#bugfix)
+    * The search page no longer scrolls sideways
+
 # v1.0.7
 ##  12/23/2026
 

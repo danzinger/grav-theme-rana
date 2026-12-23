@@ -44,6 +44,7 @@ input {
     height: $navbar-height-dt;
     font-size: 35px;
     width: 100%!important;
+    box-sizing: border-box;
     background: #eee;
     border: none;
     color: #777;

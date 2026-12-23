@@ -37,6 +37,8 @@ input
     overflow: hidden !important;
 
     width: 100% !important;
+
+    box-sizing: border-box;
     height: 130px;
     padding-left: 5vw;
 
