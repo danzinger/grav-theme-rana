@@ -1,14 +1,14 @@
 name: Rana
 slug: rana
 type: theme
-version: 1.0.6
+version: 1.0.7
 description: A simple app-like mobile first and content-focused Grav theme which is also optimized for large screens.
 icon: rebel
 author:
   name: Matthias Danzinger
   email: matthias.danzinger@gmail.com
 homepage: https://github.com/danzinger/grav-theme-rana
-demo: http://demo.matthiasdanzinger.eu/rana
+demo: https://demo.matthiasdanzinger.at/rana
 keywords: grav, theme, mobile, app-like
 bugs: https://github.com/danzinger/grav-theme-rana/issues
 readme: https://github.com/danzinger/grav-theme-rana/blob/master/README.md

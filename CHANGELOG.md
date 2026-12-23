@@ -1,3 +1,9 @@
+# v1.0.7
+##  12/23/2026
+
+1. [](#improved)
+    * The demo moved to https://demo.matthiasdanzinger.at/rana
+
 # v1.0.6
 ##  12/23/2026
 
