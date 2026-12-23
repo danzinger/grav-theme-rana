@@ -10,8 +10,25 @@ var slideout = new Slideout({
     'tolerance': 70,
     'side': 'right'
 });
-document.querySelector('#toggle-button').addEventListener('click', function() {
+//opened with keyboard or screen reader: continue in the menu. Wait until it is open,
+//otherwise screen readers jump back to the button
+function focusMenuWhenOpen() {
+    if (!slideout.isOpen()) {
+        return;
+    }
+    slideout.once('open', function() {
+        var firstLink = document.querySelector('#menu a[href]');
+        if (slideout.isOpen() && firstLink) {
+            firstLink.focus();
+        }
+    });
+}
+document.querySelector('#toggle-button').addEventListener('click', function(eve) {
     slideout.toggle();
+    //clicks by screen readers have no mouse or touch, so detail is 0
+    if (eve.detail === 0) {
+        focusMenuWhenOpen();
+    }
 });
 //keyboard access: Enter or Space toggles the menu, Escape closes it
 var menuButton = document.querySelector('#toggle-button .toggle-button');
@@ -24,10 +41,7 @@ document.querySelector('#toggle-button').addEventListener('keydown', function(ev
         return;
     }
     slideout.toggle();
-    var firstLink = document.querySelector('#menu a[href]');
-    if (slideout.isOpen() && firstLink) {
-        firstLink.focus();
-    }
+    focusMenuWhenOpen();
 });
 document.addEventListener('keydown', function(eve) {
     if (eve.key === 'Escape' && slideout.isOpen()) {

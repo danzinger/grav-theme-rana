@@ -1,7 +1,7 @@
 name: Rana
 slug: rana
 type: theme
-version: 1.0.8
+version: 1.0.9
 description: A simple app-like mobile first and content-focused Grav theme which is also optimized for large screens.
 icon: rebel
 author:
@@ -61,6 +61,8 @@ form:
             options:
                 1: PLUGIN_ADMIN.ENABLED
                 0: PLUGIN_ADMIN.DISABLED
+            validate:
+                type: bool
         desktop_min_width:
             type: number
             label: Desktop min width (pixels)
@@ -68,10 +70,12 @@ form:
             default: 1200
         parents_routable:
             type: toggle
-            label: Parent pages routable in menu/breadcrumbs. Careful, read info!
-            help: If you have (routable) pages with subpages (parents) and you want these parents to be routable from the menu and from the breadcrumbs, use this option. Be careful! The menu closes each time you click a parent if you do not use dektop friendly mode, which makes browsing your website hard since the menu closes each time you click a routable parent.
+            label: Parent pages routable in menu/breadcrumbs
+            help: If you have (routable) pages with subpages (parents) and you want these parents to be routable from the menu and from the breadcrumbs, use this option. In the menu, the name then opens the parent page and the arrow next to it shows the subpages.
             highlight: 1
             default: 0
             options:
                 1: PLUGIN_ADMIN.ENABLED
                 0: PLUGIN_ADMIN.DISABLED
+            validate:
+                type: bool

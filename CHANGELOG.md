@@ -1,3 +1,13 @@
+# v1.0.9
+##  12/23/2026
+
+1. [](#improved)
+    * Parent pages routable in menu: the arrow now shows the subpages, the name opens the page. No more reopening the menu on small screens to get to a subpage
+1. [](#bugfix)
+    * Theme updates no longer overwrite `css/custom.css`. The file is not included anymore, just create it if you need it
+    * Grav 2: saving the theme settings in the admin could switch off "Desktop friendly mode" and "Parent pages routable"
+    * Screen readers: the focus stays in the menu after opening it, and pages without subpages are no longer announced as collapsed
+
 # v1.0.8
 ##  12/23/2026
 

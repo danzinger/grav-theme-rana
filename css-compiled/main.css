@@ -2829,6 +2829,53 @@ a.pure-button-selected
     border-left-color: rgb(124.8372093023, 171.5162790698, 192.1627906977);
     background-color: rgba(0, 0, 0, .1);
 }
+.sidebar-nav .metismenu .has-parent-link
+{
+    flex-flow: row wrap;
+}
+.sidebar-nav .metismenu .has-parent-link > .parent-link
+{
+    flex: 1;
+}
+.sidebar-nav .metismenu .has-parent-link > ul
+{
+    flex: 0 0 100%;
+}
+.sidebar-nav .metismenu .submenu-toggle
+{
+    font-size: inherit;
+
+    width: 3em;
+    padding: 0;
+
+    cursor: pointer;
+    transition: all .1s ease-in;
+
+    color: #333;
+    border: 0;
+    background: none;
+
+    -webkit-tap-highlight-color: transparent;
+}
+.sidebar-nav .metismenu .submenu-toggle:hover
+{
+    color: #000;
+    background-color: rgba(0, 0, 0, .03);
+}
+.sidebar-nav .metismenu .submenu-toggle:focus-visible
+{
+    outline: 3px solid #467a91;
+    outline-offset: -3px;
+}
+.sidebar-nav .metismenu .mm-active > .parent-link,
+.sidebar-nav .metismenu .mm-active > .submenu-toggle
+{
+    background-color: rgba(0, 0, 0, .1);
+}
+.sidebar-nav .metismenu .mm-active > .parent-link
+{
+    border-left-color: rgb(124.8372093023, 171.5162790698, 192.1627906977);
+}
 
 .sidebar-brand
 {

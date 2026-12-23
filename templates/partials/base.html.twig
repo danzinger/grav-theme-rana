@@ -19,7 +19,7 @@
         {% do assets.addCss('theme://css-compiled/main.min.css', 99) %}
         {% if not config.plugins['markdown-notices'].built_in_css %}{% do assets.addCss('theme://css-compiled/plugins/markdown-notices.min.css', 90) %}{% endif %} 
         {% if not config.plugins['tntsearch'].built_in_css %}{% do assets.addCss('theme://css-compiled/plugins/tntsearch.min.css', 80) %}{% endif %}
-        {% do assets.addCss('theme://css/custom.css', 70) %}
+        {% if url('theme://css/custom.css') %}{% do assets.addCss('theme://css/custom.css', 70) %}{% endif %}
     {% endblock %} 
     {{ assets.css()|raw }}
     {% include 'partials/settings.css.html.twig' %}

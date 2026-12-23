@@ -12,17 +12,26 @@
         {% set aria_expanded = (p.active or p.activeChild) ? 'true' : 'false' %}
         {% set parent_link = (parents_routable and p.routable) ? p.url : '#' %}
         {% if p.children.visible.count > 0 %}
+            {% if parent_link != '#' %}
+            {# The name opens the page, the arrow opens the subpages #}
+            <li class="{{ active_page_or_child }} has-parent-link">
+                <a href="{{ parent_link }}" class="{{ active_page_or_child }} {{ active_page }} parent-link">
+                    {{ p.menu }}
+                </a>
+                <button type="button" class="submenu-toggle has-arrow" aria-label="{{ p.menu|striptags|e('html_attr') }}" aria-expanded="{{ aria_expanded }}"></button>
+            {% else %}
             <li class="{{ active_page_or_child }}">
                 <a href="{{ parent_link }}" class="{{ active_page_or_child }} {{ active_page }} has-arrow" aria-expanded="{{ aria_expanded }}">
                     {{ p.menu }}
                 </a>
+            {% endif %}
                 <ul class="{{(p.active or p.activeChild) ? 'mm-show' :  ''}}">
                     {{ _self.nav_loop(p, parents_routable) }} 
                 </ul>
             </li>
         {% else %} 
             <li>
-                <a href="{{ p.url }}" class="{{ active_page_or_child }} {{ active_page }} " aria-expanded="false">
+                <a href="{{ p.url }}" class="{{ active_page_or_child }} {{ active_page }}">
                     {{ p.menu }} 
                 </a>
             </li>
@@ -31,7 +40,7 @@
 {% endmacro %}
 
 {% set parents_routable = config.theme.parents_routable %}
-<ul class="metismenu"  id="metismenu">
+<ul class="metismenu"  id="metismenu" data-trigger-element=".has-arrow">
     {{ _self.nav_loop(pages, parents_routable) }}
 </ul>
 </nav>
