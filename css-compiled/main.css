@@ -2807,6 +2807,11 @@ a.pure-button-selected
 {
     background-color: rgba(0, 0, 0, .03);
 }
+.sidebar-nav .metismenu a:focus-visible
+{
+    outline: 3px solid #467a91;
+    outline-offset: -3px;
+}
 .sidebar-nav .metismenu a:hover
 {
     text-decoration: none;

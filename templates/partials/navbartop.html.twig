@@ -5,14 +5,14 @@
     <div class="buttons-wrapper">
         <ul class="primary-nav-ul">
             {% if config.plugins.tntsearch.enabled %}        
-            <a href="{{ base_url }}{{config.plugins.tntsearch.search_route}}">
+            <a href="{{ base_url }}{{config.plugins.tntsearch.search_route}}" aria-label="{{ config.theme.placeholder|default('Search')|e('html_attr') }}">
                 <li id="search-button" class="navbar-button-li search-button">
                     <i class="fas fa-search search-logo"></i>
                 </li>
             </a>
             {% endif %} 
             <li id="toggle-button" class="navbar-button-li menu-button">
-                <div class="toggle-button hamburger hamburger--spin-r">
+                <div class="toggle-button hamburger hamburger--spin-r" role="button" tabindex="0" aria-label="Menu" aria-controls="menu" aria-expanded="false">
                     <div class="hamburger-box">
                         <div class="hamburger-inner"></div>
                     </div>

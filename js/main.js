@@ -13,6 +13,35 @@ var slideout = new Slideout({
 document.querySelector('#toggle-button').addEventListener('click', function() {
     slideout.toggle();
 });
+//keyboard access: Enter or Space toggles the menu, Escape closes it
+var menuButton = document.querySelector('#toggle-button .toggle-button');
+document.querySelector('#toggle-button').addEventListener('keydown', function(eve) {
+    if (eve.key !== 'Enter' && eve.key !== ' ') {
+        return;
+    }
+    eve.preventDefault();
+    if (eve.repeat) {
+        return;
+    }
+    slideout.toggle();
+    var firstLink = document.querySelector('#menu a[href]');
+    if (slideout.isOpen() && firstLink) {
+        firstLink.focus();
+    }
+});
+document.addEventListener('keydown', function(eve) {
+    if (eve.key === 'Escape' && slideout.isOpen()) {
+        slideout.close();
+        if (menuButton) {
+            menuButton.focus();
+        }
+    }
+});
+function setMenuExpanded(expanded) {
+    if (menuButton) {
+        menuButton.setAttribute('aria-expanded', expanded);
+    }
+}
 //for closing menu on page click
 function close(eve) {
     eve.preventDefault();
@@ -21,6 +50,7 @@ function close(eve) {
 //make the hamburger animation correct when using touch events and add classes as needed
 slideout
     .on('beforeopen', function() {
+        setMenuExpanded(true);
         this.panel.classList.add('panel-open');
         $(".hamburger").toggleClass("is-active");
         $(".header-hamburger").toggleClass("fixed-open");
@@ -36,6 +66,7 @@ slideout
         this.panel.classList.remove('panel-translating');
     })
     .on('beforeclose', function() {
+        setMenuExpanded(false);
         this.panel.removeEventListener('click', close);
         $(".hamburger").removeClass("is-active");
         $(".header-hamburger").removeClass("fixed-open");

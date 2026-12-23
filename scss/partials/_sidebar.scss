@@ -57,6 +57,11 @@ $menu-item-hover-color: rgba(0, 0, 0, 0.03);
             background-color: rgba(0, 0, 0, 0.03);
         }
 
+        a:focus-visible {
+            outline: 3px solid $nav-primary;
+            outline-offset: -3px;
+        }
+
         a:hover {
             border-left-width: 3px;
             border-left-style: solid;

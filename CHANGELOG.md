@@ -1,3 +1,16 @@
+# v1.0.6
+##  12/23/2026
+
+1. [](#improved)
+    * Tested with Grav 2 and declared compatibility with Grav 1.7 and 2
+1. [](#bugfix)
+    * The menu can be opened, used and closed with the keyboard (Tab, Enter/Space, Escape)
+    * Links in the menu show a visible keyboard focus
+    * Fixed escaped `aria-expanded` attributes in the menu when Twig autoescape is on (the Grav default)
+    * Fixed empty `lang` attribute on sites without configured languages
+    * Added accessible names to the home, search and menu buttons
+    * Fixed broken homepage, issue tracker and readme links
+
 # v1.0.5
 ##  02/23/2025
 
