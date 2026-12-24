@@ -1,3 +1,13 @@
+# v2.1.0
+##  12/24/2026
+
+1. [](#new)
+    * Pond lab, three printable maths worksheets with fold-out answers.
+1. [](#improved)
+    * Pond uses a native menu with expandable chapters, breadcrumbs and links between lessons.
+    * Clearer reading layouts, page headers and forms. A title, a colour and an optional link are enough for a new homepage.
+    * Print reading pages without the menu, large cover or closed answers.
+
 # v2.0.0
 ##  12/23/2026
 

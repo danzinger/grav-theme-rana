@@ -644,7 +644,13 @@ html:has(.big-photo[open]) { overflow: hidden; }
     .slideout-panel { margin: 0 !important; }
     .photo-pad, .head-buttons, .order, .scheme-switch { display: none !important; }
     .pond-head, .visit, .footer { color: black !important; background: white; }
-    .head-text { padding-top: 1rem; max-width: none !important; }
+    .reading .bar, .reading .footer, .content details:not([open]) { display: none; }
+    .reading .pond-head { padding-block: 0; }
+    .reading .pond-head h1 { font-size: 24pt; max-width: none; }
+    .reading .head-text { padding-top: 0; max-width: none; }
+    .reading .content { padding-block: 1rem 0; font-size: 12pt; line-height: 1.45; }
+    .reading .content h2 { margin-top: 1em; font-size: 18pt; break-after: avoid; }
+    .reading pre { background: none; color: black; padding: 0; }
     .goods li, .stop, figure { break-inside: avoid; }
     .pond-head { min-height: 0 !important; }
 }
