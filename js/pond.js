@@ -94,7 +94,7 @@
     };
 
     Pond.prototype.layout = function () {
-        var next = random(seed(this.title)), w = this.w, h = this.h, wide = w > 760, self = this;
+        var next = random(seed(this.title)), w = this.w, h = this.h, wide = window.matchMedia('(min-width: 900px)').matches;
         var area = this.mini ? { x: 0, y: 0, w: w, h: h } : wide
             ? { x: w * 0.47, y: -h * 0.02, w: w * 0.55, h: h * 1.02 }
             : { x: -w * 0.04, y: h * 0.06, w: w * 1.08, h: h * 0.5 };
@@ -102,19 +102,23 @@
         // Photos that float on the pond keep their place
         var frame = this.element.getBoundingClientRect(), keep = Array.prototype.map.call(this.element.querySelectorAll('[data-keep]'), function (e) {
             var b = e.getBoundingClientRect();
-            return { x: b.left - frame.left + b.width / 2, y: b.top - frame.top + b.height / 2, r: b.width / 2 };
+            return { x: b.left - frame.left + b.width / 2, y: b.top - frame.top + b.height / 2, r: e.offsetWidth / 2 };
         });
         // ... and no leaf hides the text or the links
-        var texts = Array.prototype.map.call(this.element.querySelectorAll('h1, .head-lead, .head-facts > *, .head-buttons, .bar-links, .brand'), function (e) {
+        var texts = Array.prototype.map.call(this.element.querySelectorAll('.bar, .head-text > *'), function (e) {
             var range = document.createRange();
             range.selectNodeContents(e);
-            var b = range.getBoundingClientRect();
+            var b = e.matches('.bar') ? e.getBoundingClientRect() : range.getBoundingClientRect();
             return { l: b.left - frame.left, t: b.top - frame.top, r: b.right - frame.left, b: b.bottom - frame.top };
         }).filter(function (b) { return b.r > b.l; });
+        this.texts = texts;
         if (keep.length && wide) area = { x: w * 0.36, y: -h * 0.02, w: w * 0.66, h: h * 1.02 };
         if (keep.length && !wide) area = { x: -w * 0.04, y: h * 0.04, w: w * 1.08, h: Math.min(h * 0.62, keep[0].y + keep[0].r * 1.2) };
         var letters = Array.from(this.title.toLowerCase()).filter(function (c) { return /[\p{L}\p{N}]/u.test(c); });
-        var count = this.mini ? 4 : Math.max(6, Math.min(10, letters.length));
+        var count = this.mini ? 4 : Math.max(6, Math.min(wide ? 10 : 7, letters.length));
+        function inside(pad) {
+            return pad.x >= pad.r && pad.x <= w - pad.r && pad.y >= 60 + pad.r && pad.y <= h - pad.r - 26;
+        }
         var before = this.pads;
         this.pads = [];
         for (var i = 0, tries = 0; i < count && tries < 600; tries++) {
@@ -122,17 +126,31 @@
             var r = unit * (this.mini ? 0.15 : 0.088) * (0.75 + (letter % 13) / 13 * 0.75) * (1 - tries / 900) * (keep.length ? 0.86 : 1);
             var pad = { x: area.x + next() * area.w, y: area.y + next() * area.h, r: r, turn: next() * 6.3, flower: false, tone: next() };
             var free = texts.every(function (b) {
-                return Math.hypot(pad.x - Math.max(b.l, Math.min(pad.x, b.r)), pad.y - Math.max(b.t, Math.min(pad.y, b.b))) > pad.r * 1.03;
+                return Math.hypot(pad.x - Math.max(b.l, Math.min(pad.x, b.r)), pad.y - Math.max(b.t, Math.min(pad.y, b.b))) > pad.r * 1.05 + 9;
             }) && keep.concat(this.pads).every(function (p) { return Math.hypot(p.x - pad.x, p.y - pad.y) > (p.r + pad.r) * 1.04; });
+            // Give the frog two places to land before scattering leaves along the edges.
+            if (i < 2 && tries < 180) {
+                if (this.mini && !i) free = Math.hypot(pad.x - w / 2, pad.y - h / 2) + r < w / 2;
+                else if (!this.mini && !inside(pad)) free = false;
+            }
             if (free) { this.pads.push(pad); i++; }
         }
-        // The frog needs a pad that is completely inside of the picture
-        this.seats = this.pads.filter(function (p) {
-            return p.x > p.r * 0.8 && p.x < w - p.r * 0.8 && p.y > p.r * 0.8 + (self.mini ? 0 : 60) && p.y < h - p.r * (self.mini ? 0.7 : 0.95) - (self.mini ? 0 : 26) && p.r > unit * (self.mini ? 0.1 : 0.07);
-        }).sort(function (a, b) { return b.r - a.r; });
+        // A very tall heading can fill all the available water.
+        if (!this.pads.length) {
+            this.frog = null;
+            this.seats = [];
+            this.morph = null;
+            this.tadpoles = [];
+            this.fireflies = [];
+            return;
+        }
+        // A smaller pad is fine if a big photo leaves little room for a jump.
+        this.seats = this.mini ? [this.pads[0]] : this.pads.filter(inside).sort(function (a, b) { return b.r - a.r; });
         if (!this.seats.length) this.seats = [this.pads[0]];
         var home = this.seats[0];
-        this.pads.filter(function (p) { return p !== home; }).slice(0, this.mini ? 1 : 2).forEach(function (p) { p.flower = p.r > unit * 0.06; });
+        this.pads.filter(function (p) {
+            return p !== home && p.r > unit * 0.06;
+        }).slice(0, this.mini ? 1 : 2).forEach(function (p) { p.flower = true; });
         // A new title: every leaf swims from its old place to the new one
         if (before && this.morph) {
             this.pads.forEach(function (p, n) {
@@ -196,9 +214,10 @@
         var c = this.leaves.getContext('2d'), w = this.w, h = this.h, night = this.dark, k = this.colors, next = random(seed('weeds')), i;
         c.setTransform(this.ratio, 0, 0, this.ratio, 0, 0);
         c.clearRect(0, 0, w, h);
+        if (!this.pads.length) return;
         // Duckweed
         var weeds = [k['leaf-1'], k['leaf-2']];
-        for (i = 0; i < (this.mini ? 14 : 70); i++) {
+        for (i = 0; i < (this.mini ? 14 : Math.min(70, w / 10)); i++) {
             var edge = this.pads[Math.floor(next() * this.pads.length)], a = next() * 6.3, far = edge.r * (1.1 + next() * 0.5);
             c.fillStyle = weeds[i % 2];
             c.beginPath();
@@ -391,14 +410,15 @@
     };
 
     Pond.prototype.resize = function () {
-        var box = this.element.getBoundingClientRect(), self = this;
-        if (!box.width || !box.height) return;
+        // Rotated thumbnail masks have a larger bounding box than their canvas.
+        var width = this.element.clientWidth, height = this.element.clientHeight, self = this;
+        if (!width || !height) return;
         this.ratio = Math.min(window.devicePixelRatio || 1, 2);
-        this.w = box.width;
-        this.h = box.height;
+        this.w = width;
+        this.h = height;
         [this.canvas, this.water, this.leaves].forEach(function (c) {
-            c.width = Math.round(box.width * self.ratio);
-            c.height = Math.round(box.height * self.ratio);
+            c.width = Math.round(width * self.ratio);
+            c.height = Math.round(height * self.ratio);
         });
         this.morph = null;
         this.layout();
@@ -409,7 +429,7 @@
     // The title changed (somebody types): the same water, other leaves
     Pond.prototype.rename = function () {
         this.title = this.element.getAttribute('data-pond') || '';
-        if (!this.w) return;
+        if (!this.w || !this.frog) return this.resize();
         var head = this.element.querySelector('h1'), length = this.title.length;
         if (head) {
             head.classList.toggle('is-long', length > 22);
@@ -424,7 +444,9 @@
     };
 
     Pond.prototype.swim = function (now) {
-        var t = Math.min(1, (now - this.morph.start) / 700), e = 1 - Math.pow(1 - t, 3), self = this;
+        // A frame timestamp can predate the input event that changed the title.
+        var t = Math.max(0, Math.min(1, (now - this.morph.start) / 700));
+        var e = 1 - Math.pow(1 - t, 3);
         this.pads.forEach(function (p) {
             if (!p.from) return;
             ['x', 'y', 'r', 'turn'].forEach(function (n) { p[n] = mix(p.from[n], p.to[n], e); });
@@ -469,6 +491,7 @@
             if (t.y < -10) t.y = self.h * 0.9;
             if (t.y > area.y + area.h) t.y = 0;
             c.save();
+            if (self.texts.some(b => t.x >= b.l - 10 && t.x <= b.r + 10 && t.y >= b.t - 10 && t.y <= b.b + 10)) c.globalAlpha = 0.14;
             c.translate(t.x, t.y);
             c.rotate(t.a);
             c.scale(t.s, t.s);
@@ -503,9 +526,10 @@
         c.drawImage(this.leaves, 0, 0);
         c.setTransform(this.ratio, 0, 0, this.ratio, 0, 0);
 
+        if (!this.frog) return;
         var f = this.frog, high = 0, stretch = 0, x = f.x, y = f.y;
         if (f.jump) {
-            var t = Math.min(1, (now - f.jump.start) / f.jump.time);
+            var t = Math.max(0, Math.min(1, (now - f.jump.start) / f.jump.time));
             var ease = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
             x = mix(f.jump.from.x, f.jump.to.x, ease);
             y = mix(f.jump.from.y, f.jump.to.y, ease);
@@ -549,7 +573,7 @@
 
     Pond.prototype.jumpTo = function (pad) {
         var f = this.frog;
-        if (f.jump || pad === f.pad) return;
+        if (!f || !pad || f.jump || pad === f.pad) return;
         var far = Math.hypot(pad.x - f.x, pad.y - f.y);
         f.a = Math.atan2(pad.y - f.y, pad.x - f.x) + Math.PI / 2;
         this.ring(f.x, f.y, f.pad.r * 1.5);
@@ -562,7 +586,7 @@
         if (this.running || still.matches || this.mini) return;
         this.running = true;
         window.requestAnimationFrame(function frame(now) {
-            if (!self.visible || document.hidden) { self.running = false; return; }
+            if (!self.visible || document.hidden || still.matches || !self.frog) { self.running = false; return; }
             // 30 pictures a second are enough for a quiet pond
             if (self.frog.jump || self.pointer || self.morph || now - last > 32) {
                 self.draw(now, Math.min(0.05, last ? (now - last) / 1000 : 0));
@@ -580,7 +604,7 @@
         this.element.addEventListener('pointermove', function (e) { if (e.pointerType !== 'touch') self.pointer = box(e); });
         this.element.addEventListener('pointerleave', function () { self.pointer = null; });
         this.element.addEventListener('click', function (e) {
-            if (still.matches || e.target.closest('a, button')) return;
+            if (still.matches || !self.frog || e.target.closest('a, button')) return;
             var p = box(e), f = self.frog;
             self.ring(p.x, p.y, 60);
             var on = Math.hypot(p.x - f.x, p.y - f.y) < f.pad.r;
@@ -596,38 +620,66 @@
 
     // On arrival the frog jumps in from another pad
     Pond.prototype.arrive = function () {
-        if (still.matches || this.seats.length < 2) return;
-        var home = this.frog.pad, self = this;
+        if (still.matches || !this.seats || this.seats.length < 2) return;
+        var self = this;
         this.frog.pad = this.seats[1];
         this.frog.x = this.seats[1].x;
         this.frog.y = this.seats[1].y;
-        setTimeout(function () { if (self.frog.pad !== home) self.jumpTo(home); }, 900);
+        setTimeout(function () { self.jumpTo(self.seats[0]); }, 900);
     };
 
     var ponds = Array.prototype.map.call(document.querySelectorAll('[data-pond]'), function (e) { return new Pond(e); });
     if (!ponds.length) return;
 
-    function each(entries, action) {
-        entries.forEach(function (entry) { ponds.forEach(function (p) { if (p.element === entry.target) action(p, entry); }); });
+    // A guide can have many illustrated links. Only allocate their drawing
+    // buffers when they first come into view.
+    const byElement = new Map(ponds.map(p => [p.element, p]));
+    function fit(p) {
+        if (p.element.clientWidth !== p.w || p.element.clientHeight !== p.h) p.resize();
     }
-    var sizes = new ResizeObserver(function (entries) {
-        each(entries, function (p, entry) {
-            if (Math.abs(entry.contentRect.width - p.w) > 1 || Math.abs(entry.contentRect.height - p.h) > 1) p.resize();
+    const sizes = new ResizeObserver(entries => {
+        for (const entry of entries) {
+            const p = byElement.get(entry.target);
+            if (!p.mini || p.visible) fit(p);
+        }
+    });
+    const seen = new IntersectionObserver(entries => {
+        for (const entry of entries) {
+            const p = byElement.get(entry.target);
+            p.visible = entry.isIntersecting;
+            if (p.visible) {
+                fit(p);
+                p.run();
+            }
+        }
+    });
+    const names = new MutationObserver(changes => {
+        for (const change of changes) byElement.get(change.target).rename();
+    });
+    for (const p of ponds) {
+        seen.observe(p.element);
+        names.observe(p.element, { attributes: true, attributeFilter: ['data-pond'] });
+        sizes.observe(p.element, {box: 'border-box'});
+        if (!p.mini) {
+            p.resize();
+            p.listen();
+            p.arrive();
+        }
+    }
+    function repaint() {
+        ponds.forEach(function (p) {
+            if (!p.w) return;
+            p.paint();
+            p.draw(performance.now(), 0);
+        });
+    }
+    still.addEventListener('change', function () {
+        ponds.forEach(function (p) {
+            if (p.mini) return;
+            p.resize();
+            if (p.visible) p.run();
         });
     });
-    var seen = new IntersectionObserver(function (entries) {
-        each(entries, function (p, entry) { p.visible = entry.isIntersecting; if (p.visible) p.run(); });
-    });
-    var names = new MutationObserver(function (changes) {
-        ponds.forEach(function (p) { if (changes.some(function (c) { return c.target === p.element; })) p.rename(); });
-    });
-    ponds.forEach(function (p) {
-        p.resize();
-        names.observe(p.element, { attributes: true, attributeFilter: ['data-pond'] });
-        sizes.observe(p.element);
-        if (!p.mini) { seen.observe(p.element); p.listen(); p.arrive(); }
-    });
-    function repaint() { ponds.forEach(function (p) { p.paint(); p.draw(performance.now(), 0); }); }
     document.addEventListener('theme:colors', repaint);
     window.RanaPond = Pond;
     Pond.all = ponds;
