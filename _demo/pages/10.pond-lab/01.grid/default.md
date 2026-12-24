@@ -1,6 +1,5 @@
 ---
 title: Draw the shore
-menu: 1 · The map
 header_text: How many squares are under water?
 frog: tree
 ---

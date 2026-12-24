@@ -1,6 +1,5 @@
 ---
 title: The extra water
-menu: 3 · The gauge
 header_text: Where did the other half come from?
 frog: green
 ---

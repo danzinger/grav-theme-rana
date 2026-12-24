@@ -1,6 +1,5 @@
 ---
 title: A rainy night
-menu: 2 · The rain
 header_text: Turn millimetres into buckets.
 frog: common
 ---

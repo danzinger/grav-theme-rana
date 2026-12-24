@@ -1,6 +1,5 @@
 ---
 title: Pond lab
-menu: Pond lab
 mini_site: true
 menu_position: side
 palette: jade
