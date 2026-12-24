@@ -1,0 +1,15 @@
+title: Modular
+'@extends':
+  type: modular
+  context: blueprints://pages
+
+form:
+  fields:
+    tabs:
+      fields:
+        rana:
+          type: tab
+          title: Header
+          import@:
+            type: partials/header
+            context: theme://blueprints

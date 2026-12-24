@@ -1,0 +1,9 @@
+<span class="pad-shape">
+    {% if photo %}
+        {{ photo.cropZoom(size, size).quality(80).loading('lazy').html('', '', '')|raw }}
+    {% else %}
+        <span class="pond" data-mini data-pond="{{ name|striptags|e('html_attr') }}"{% if frog %} data-frog="{{ frog|e('html_attr') }}"{% endif %}>
+            <canvas aria-hidden="true"></canvas>
+        </span>
+    {% endif %}
+</span>

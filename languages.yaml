@@ -1,5 +1,6 @@
 en:
   THEME_RANA:
+    SKIP: Skip to content
     MENU: Menu
     SEARCH: Search
     SEARCH_HINT: What are you looking for?
@@ -31,6 +32,7 @@ en:
     CLOSE: Close
 de:
   THEME_RANA:
+    SKIP: Zum Inhalt
     MENU: Menü
     SEARCH: Suche
     SEARCH_HINT: Was suchst du?

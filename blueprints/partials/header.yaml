@@ -1,0 +1,60 @@
+form:
+  fields:
+    header.header_text:
+      type: textarea
+      label: Text below the title
+      help: "One or two sentences. Also shown when a parent page links here."
+      rows: 2
+    header.header_image:
+      type: filepicker
+      label: Header photo
+      help: "Upload photos on the first tab, then choose one here. Without a photo you see only the pond."
+      folder: 'self@'
+      preview_images: true
+      accept:
+        - .jpg
+        - .jpeg
+        - .png
+        - .webp
+    header.header_alt:
+      type: text
+      label: Photo description
+      help: "For visitors who cannot see it"
+    header.header_credit:
+      type: text
+      label: Photo credit
+    header.frog:
+      type: select
+      label: Frog
+      default: ''
+      options:
+        '': Surprise me
+        tree: Tree frog, bright green
+        green: Water frog, green with spots
+        common: Common frog, brown
+        moor: Moor frog, blue
+        toad: Toad
+    header.palette:
+      type: select
+      label: Page colours
+      default: ''
+      options:
+        '': Like the rest of the site
+        pond: Pond
+        mango: Mango
+        hibiscus: Hibiscus
+        chili: Chili
+        midnight: Midnight
+        jade: Jade
+        festival: Festival
+        lilac: Lilac
+        ink: Ink
+    header.button_label:
+      type: text
+      label: Button text
+      placeholder: Visit the garden
+    header.button_url:
+      type: text
+      label: Button link
+      placeholder: /visit
+      help: "Link to a page, a web address, an email (mailto:) or a phone number (tel:). Leave both fields empty for the default header."

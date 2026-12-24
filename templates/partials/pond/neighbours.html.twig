@@ -1,4 +1,4 @@
-{% if rana.previous or rana.next %}
+{% if (rana.previous or rana.next) and not (rana.is_home and rana.tiles) %}
 <nav class="neighbours" aria-label="{{ 'THEME_RANA.PAGES'|t }}">
     {% if rana.previous %}<a class="previous" rel="prev" href="{{ rana.previous.url }}"><span>{{ 'THEME_RANA.PREVIOUS'|t }}</span>{{ rana.mini and rana.previous.path == rana.mini.path ? rana.name : rana.previous.menu }}</a>{% endif %}
     {% if rana.next %}<a class="next" rel="next" href="{{ rana.next.url }}"><span>{{ 'THEME_RANA.NEXT'|t }}</span>{{ rana.next.menu }}</a>{% endif %}

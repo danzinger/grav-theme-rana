@@ -1,15 +1,11 @@
-{# The frame of the "Pond" look. The block "content" of the page arrives here as "inner" #}
 {% set scheme = config.theme.scheme in ['light', 'dark'] ? config.theme.scheme : 'light dark' %}
 {% set shop = page.template == 'shop' %}
 {% set title = headline ?: (rana.is_home and page.title|lower == 'home' ? rana.name : page.title) %}
-{% set contact = rana.contact %}
-{% set phone = contact.phone|default('')|regex_replace('/[^0-9+]/', '') %}
-{% set whatsapp = contact.whatsapp|default('')|regex_replace('/[^0-9]/', '') %}
-{% set map = contact.map ?: (contact.address ? 'https://www.google.com/maps/search/?api=1&query=' ~ contact.address|striptags|replace({"\n": ' '})|url_encode) %}
 {% set side = rana.menu == 'side' and not shop %}
 <!DOCTYPE html>
 <html lang="{{ grav.language.getActive ?: theme_config.default_lang ?: config.site.default_lang ?: 'en' }}" data-palette="{{ rana.palette|default('pond')|e('html_attr') }}">
 <head>
+{% block head %}
     <meta charset="utf-8">
     <title>{{ title|striptags|e('html') }}{% if rana.name and title != rana.name %} | {{ rana.name|striptags|e('html') }}{% endif %}</title>
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -22,34 +18,41 @@
     <link rel="icon" type="image/svg+xml" href="{{ url('theme://images/frog.svg') }}">
     <link rel="canonical" href="{{ page.url(true, true) }}">
     <link rel="preload" href="{{ url('theme://fonts/rubik-normal-latin.woff2') }}" as="font" type="font/woff2" crossorigin>
-    {% do assets.addCss('theme://css/pond.css', {priority: 99, pipeline: false}) %}
-    {% if url('theme://css/custom.css') %}{% do assets.addCss('theme://css/custom.css', {priority: 70, pipeline: false}) %}{% endif %}
-    {% do assets.addJs('jquery', 100) %}
-    {% do assets.addJs('theme://js/vendor/slideoutjs/slideout.min.js', {group: 'bottom'}) %}
-    {% do assets.addJs('theme://js/vendor/metismenu/metismenu.min.js', {group: 'bottom'}) %}
-    {% do assets.addJs('theme://js/main.js', {group: 'bottom'}) %}
-    {% do assets.addJs('theme://js/pond.js', {group: 'bottom'}) %}
-    {% do assets.addJs('theme://js/shore.js', {group: 'bottom'}) %}
+    {% block stylesheets %}
+        {% do assets.addCss('theme://css/pond.css', {priority: 99, pipeline: false}) %}
+        {% if url('theme://css/custom.css') %}{% do assets.addCss('theme://css/custom.css', {priority: 70, pipeline: false}) %}{% endif %}
+    {% endblock %}
+    {% block javascripts %}
+        {% do assets.addJs('theme://js/pond.js', {group: 'bottom'}) %}
+        {% do assets.addJs('theme://js/shore.js', {group: 'bottom'}) %}
+    {% endblock %}
     {{ assets.css()|raw }}
     {{ assets.js()|raw }}
     <style>
+        {% if accent %}:root { --button: {{ accent }}; }{% endif %}
         {% for color, word in config.theme.notice %}.notices.{{ color }} { --notice-word: "{{ word }}"; }
         {% endfor %}
         {% if side %}@media (min-width: {{ config.theme.desktop_min_width|default(1170) }}px) {
             .side-menu .slideout-menu { display: flex; z-index: 2; }
             .side-menu .slideout-panel { margin-right: 310px; }
-            .side-menu .menu-button { display: none; }
+            .side-menu .menu-brand { padding-right: 1.25rem; }
+            .side-menu .menu-button, .side-menu .close-menu { display: none; }
         }{% endif %}
     </style>
+{% endblock %}
 </head>
-<body class="rana{{ side ? ' side-menu' }}{{ rana.is_home ? ' is-home' }}{{ phone or whatsapp or map ? ' has-phone-bar' }}">
-    <div class="main-nav" id="menu">{% include 'partials/pond/menu.html.twig' %}</div>
-
-    <div class="panel" id="panel">
-        {% include 'partials/pond/header.html.twig' %}
-        <main class="{{ shop ? 'shop' : 'content' }}">{{ inner|raw }}</main>
-        {% include 'partials/pond/footer.html.twig' %}
+<body class="rana{{ shop ? ' shop-front' : ' reading' }}{{ side ? ' side-menu' }}{{ rana.is_home ? ' is-home' }}{{ phone or whatsapp or map ? ' has-phone-bar' }}">
+    <a class="skip" href="#main">{{ 'THEME_RANA.SKIP'|t }}</a>
+    {% block menu %}
+    <div class="main-nav slideout-menu" id="menu" popover>{% include 'partials/pond/menu.html.twig' %}</div>
+    {% endblock %}
+    {% block panel %}
+    <div class="panel slideout-panel" id="panel">
+        {% block navbartop %}{% include 'partials/pond/header.html.twig' %}{% endblock %}
+        <main id="main" class="{{ shop ? 'shop' : 'content' }}">{% block content %}{% endblock %}</main>
+        {% block footer %}{% include 'partials/pond/footer.html.twig' %}{% endblock %}
     </div>
+    {% endblock %}
 
     {% if phone or whatsapp or map %}
     <nav class="phone-bar" aria-label="{{ 'THEME_RANA.CONTACT'|t }}">
@@ -59,6 +62,6 @@
     </nav>
     {% endif %}
 
-    {{ assets.js('bottom')|raw }}
+    {% block bottom %}{{ assets.js('bottom')|raw }}{% endblock %}
 </body>
 </html>

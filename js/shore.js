@@ -2,9 +2,8 @@
 (function () {
     'use strict';
 
-    var root = document.documentElement;
     var still = window.matchMedia('(prefers-reduced-motion: reduce)');
-    function all(selector, from) { return Array.prototype.slice.call((from || document).querySelectorAll(selector)); }
+    function all(selector, from = document) { return Array.from(from.querySelectorAll(selector)); }
 
     // Light or dark. Without a choice the page follows the setting of the device
     var meta = document.querySelector('meta[name="color-scheme"]');
@@ -25,70 +24,154 @@
         });
     }
 
-    // Links to a part of the same page close the menu first
-    all('#menu a[href^="#"]').forEach(function (link) {
-        link.addEventListener('click', function (e) {
-            var target = document.querySelector(link.getAttribute('href'));
-            if (!target || !root.classList.contains('slideout-open')) return;
-            e.preventDefault();
-            document.querySelector('#toggle-button').click();
-            setTimeout(function () { target.scrollIntoView(); history.replaceState(null, '', link.getAttribute('href')); }, 330);
+    // The browser handles the menu button, outside clicks, Escape and submenus.
+    // Keep the swipe gesture, except over horizontally scrollable content.
+    const menu = document.getElementById('menu');
+    const toggle = document.getElementById('toggle-button');
+    if (menu && toggle && menu.showPopover) {
+        menu.addEventListener('click', event => {
+            if (event.target.closest('a') && menu.matches(':popover-open')) menu.hidePopover();
         });
+        menu.addEventListener('toggle', event => {
+            if (event.newState === 'open') menu.querySelector('.menu-brand')?.focus();
+        });
+        new ResizeObserver(() => {
+            if (!toggle.offsetWidth && menu.matches(':popover-open')) menu.hidePopover();
+        }).observe(toggle);
+
+        let start;
+        document.addEventListener('touchstart', event => {
+            start = event.touches.length === 1 && !event.target.closest('pre, .table-scroll, input, textarea, dialog')
+                ? event.touches[0] : null;
+        }, {passive: true});
+        document.addEventListener('touchend', event => {
+            if (!start || !toggle.offsetWidth) return;
+            const end = event.changedTouches[0];
+            const dx = end.clientX - start.clientX;
+            if (Math.abs(dx) < 70 || Math.abs(dx) < 2 * Math.abs(end.clientY - start.clientY)) return;
+            if (dx < 0) menu.showPopover();
+            else menu.hidePopover();
+        });
+    }
+
+    // Long menu labels can still be read in full in the drawer.
+    const barLinks = document.querySelector('.bar-links');
+    if (barLinks) {
+        new ResizeObserver(() => {
+            barLinks.style.visibility = barLinks.scrollWidth > barLinks.clientWidth ? 'hidden' : '';
+        }).observe(barLinks);
+    }
+
+    // A Grav form can have a label but no field ID. Leave explicit
+    // associations and multi-control fields to the form author.
+    all('main .form-field').forEach((field, index) => {
+        const label = field.querySelector('.form-label label:not([for])');
+        const inputs = field.querySelectorAll('input:not([type="hidden"]), select, textarea');
+        if (label && inputs.length === 1 && !inputs[0].labels?.length) {
+            if (!inputs[0].id) inputs[0].id = 'rana-field-' + index;
+            label.htmlFor = inputs[0].id;
+        }
     });
 
-    // Wide tables scroll on their own
-    all('.content > table').forEach(function (table) {
+    // Wide tables scroll on their own.
+    all('main table').forEach(function (table) {
+        if (table.closest('.table-scroll')) return;
         var box = document.createElement('div');
         box.className = 'table-scroll';
-        box.tabIndex = 0;
         table.replaceWith(box);
         box.append(table);
     });
 
-    // Opening hours: today, and whether it is open right now where the shop is
-    var hours = document.querySelector('.hours[data-hours]');
+    // Keyboard readers only need a tab stop when there is more to scroll.
+    const overflow = new ResizeObserver(entries => {
+        for (const {target} of entries) {
+            target.tabIndex = target.scrollWidth > target.clientWidth ? 0 : -1;
+        }
+    });
+    all('main pre, main .table-scroll').forEach(box => overflow.observe(box));
+
+    // Read the same timetable visitors see. An overnight shift belongs to
+    // the day it started, including Sunday evening into Monday morning.
+    const hours = document.querySelector('.hours[data-timezone]');
     if (hours) {
-        var rows = JSON.parse(hours.getAttribute('data-hours')), zone = hours.getAttribute('data-timezone');
-        var clock = { hourCycle: 'h23', weekday: 'short', hour: '2-digit', minute: '2-digit' };
-        if (zone) clock.timeZone = zone;
-        var minutes = function (text) { var t = String(text).split(':'); return t[0] * 60 + (+t[1] || 0); };
-        var show = function () {
-            var parts = {};
-            try {
-                new Intl.DateTimeFormat('en-GB', clock).formatToParts(new Date()).forEach(function (p) { parts[p.type] = p.value; });
-            } catch (e) { return; }
-            var day = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].indexOf(parts.weekday) + 1, now = parts.hour * 60 + +parts.minute, until = null;
-            var on = function (row, d) { var from = +row.from, to = +(row.to || row.from); return from <= to ? d >= from && d <= to : d >= from || d <= to; };
-            rows.forEach(function (row) {
-                var open = minutes(row.open), close = minutes(row.close), late = close <= open, before = day === 1 ? 7 : day - 1;
-                if (on(row, day) && now >= open && (late || now < close)) until = row.close;
-                if (late && on(row, before) && now < close) until = row.close;
-            });
-            all('.hours dl > div').forEach(function (line, i) { line.classList.toggle('is-today', on(rows[i], day)); });
-            all('.open-now').forEach(function (e) {
-                e.hidden = false;
-                e.classList.toggle('is-open', !!until);
-                e.textContent = until ? hours.getAttribute('data-until').replace('%s', until) : hours.getAttribute('data-closed');
-            });
+        const rows = all('.hours dl > div', hours);
+        const minutes = value => {
+            const time = value.trim();
+            if (time === '24:00') return 1440;
+            if (!/^([01]?\d|2[0-3])(:[0-5]\d)?$/.test(time)) return null;
+            const [hour, minute = 0] = time.split(':').map(Number);
+            return hour * 60 + minute;
         };
-        show();
-        setInterval(show, 60000);
+        function updateHours() {
+            const parts = {};
+            try {
+                const clock = new Intl.DateTimeFormat('en-GB', {
+                    timeZone: hours.dataset.timezone, hourCycle: 'h23',
+                    weekday: 'short', hour: '2-digit', minute: '2-digit'
+                });
+                for (const part of clock.formatToParts(new Date())) parts[part.type] = part.value;
+            } catch (error) {
+                // A missing or unknown time zone is no reason to guess.
+                return;
+            }
+            const day = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].indexOf(parts.weekday) + 1;
+            const now = Number(parts.hour) * 60 + Number(parts.minute);
+            let until;
+            for (const row of rows) {
+                const from = Number(row.dataset.from);
+                const to = Number(row.dataset.to);
+                const includes = d => from <= to ? d >= from && d <= to : d >= from || d <= to;
+                const [start, end] = row.querySelectorAll('time');
+                const open = minutes(start.textContent);
+                const close = minutes(end.textContent);
+                // Leave the timetable visible without a badge if it is incomplete.
+                if (!from || open === null || close === null) return;
+                const overnight = close <= open;
+                const carried = overnight && includes(day === 1 ? 7 : day - 1) && now < close;
+                if (carried || (includes(day) && now >= open && (overnight || now < close))) until = end.textContent;
+                row.classList.toggle('is-today', includes(day) || carried);
+            }
+            for (const badge of all('.open-now')) {
+                badge.hidden = false;
+                badge.classList.toggle('is-open', Boolean(until));
+                badge.textContent = until ? hours.dataset.until.replace('%s', until) : hours.dataset.closed;
+            }
+        }
+        updateHours();
+        setInterval(updateHours, 60000);
     }
 
-    // A photo of the gallery in full size
-    var dialog = document.querySelector('.big-photo');
+    // Without dialog support the gallery links still open the full photos.
+    const dialog = document.querySelector('.big-photo');
     if (dialog && dialog.showModal) {
-        var links = all('.photos a'), current = 0;
-        var open = function (i) {
-            current = (i + links.length) % links.length;
-            dialog.querySelector('img').src = links[current].href;
-            dialog.querySelector('img').alt = links[current].getAttribute('data-text');
-            dialog.querySelector('p').textContent = links[current].getAttribute('data-text');
+        const photos = all('.photos a');
+        const image = dialog.querySelector('img');
+        let current = 0;
+        function showPhoto(index) {
+            current = (index + photos.length) % photos.length;
+            const link = photos[current];
+            image.src = link.href;
+            image.alt = link.querySelector('img').alt;
+            dialog.querySelector('p').textContent = image.alt;
             if (!dialog.open) dialog.showModal();
-        };
-        links.forEach(function (link, i) { link.addEventListener('click', function (e) { e.preventDefault(); open(i); }); });
-        dialog.addEventListener('keydown', function (e) { if (e.key === 'ArrowRight') open(current + 1); if (e.key === 'ArrowLeft') open(current - 1); });
-        dialog.addEventListener('click', function (e) { if (e.target.tagName === 'IMG') open(current + 1); else dialog.close(); });
+        }
+        photos.forEach((link, index) => link.addEventListener('click', event => {
+            if (event.ctrlKey || event.metaKey || event.shiftKey) return;
+            event.preventDefault();
+            showPhoto(index);
+        }));
+        for (const button of dialog.querySelectorAll('[data-step]')) {
+            button.hidden = photos.length < 2;
+            button.addEventListener('click', () => showPhoto(current + Number(button.dataset.step)));
+        }
+        dialog.addEventListener('keydown', event => {
+            if (event.key === 'ArrowRight') showPhoto(current + 1);
+            if (event.key === 'ArrowLeft') showPhoto(current - 1);
+        });
+        dialog.addEventListener('click', event => {
+            if (event.target === image) showPhoto(current + 1);
+            if (event.target === dialog || event.target.closest('.close-photo')) dialog.close();
+        });
     }
 
     // The journey: a stream from stop to stop. The frog hops along as you scroll, and behind it the lilies open
@@ -100,7 +183,7 @@
     var points = [], at = 0, hop = null, awake = false;
 
     function measure() {
-        var box = stream.getBoundingClientRect(), narrow = box.width < 760;
+        var box = stream.getBoundingClientRect(), narrow = window.matchMedia('(max-width: 1023px)').matches;
         points = pads.map(function (pad) {
             var b = pad.getBoundingClientRect();
             return { x: b.left - box.left + b.width / 2, y: b.top - box.top + b.height / 2, r: b.width / 2 };

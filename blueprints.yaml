@@ -2,7 +2,7 @@ name: Rana
 slug: rana
 type: theme
 version: 2.0.0
-description: A website that lives. For shops, salons, food stalls, travel, classes and handbooks. Every name grows its own pond, and a frog lives in it.
+description: A playful illustrated theme for small businesses, clubs and guides. Every page title grows its own pond.
 icon: rebel
 author:
   name: Matthias Danzinger
@@ -21,7 +21,8 @@ form:
   fields:
     sec0:
       type: section
-      title: Look
+      title: Appearance
+      text: Start with a Default page for writing, or choose Shop window for products, prices and opening hours. Add a photo or a button in the page editor.
       underline: true
       fields:
         look:
@@ -35,7 +36,7 @@ form:
         palette:
           type: select
           label: Colours
-          help: Only for the look "Pond". A page can have its own colours, on its tab "Header" or "Start".
+          help: Sets the whole pond, from the water to the buttons. Override it on a page under Header or Start.
           default: pond
           options:
             pond: Pond
@@ -50,16 +51,31 @@ form:
         scheme:
           type: select
           label: Light or dark
-          help: Only for the look "Pond". Visitors can switch at the bottom of the menu.
+          help: Visitors can also change the appearance in the Pond menu.
           default: auto
           options:
             auto: Like the visitor's device
             light: Light
             dark: Dark
+        use_accent:
+          type: toggle
+          label: Use a custom link colour
+          default: 0
+          highlight: 1
+          options:
+            1: PLUGIN_ADMIN.YES
+            0: PLUGIN_ADMIN.NO
+          validate:
+            type: bool
+        accent:
+          type: colorpicker
+          label: Link colour
+          default: '#0f6674'
+          help: Choose a dark colour for links and buttons on light pages.
         custom_logo:
           type: file
           label: Your logo
-          help: Instead of the frog. Only for the look "Pond".
+          help: Replaces the frog in Pond or the home icon in Classic.
           size: large
           destination: 'user://images/logo'
           multiple: false
@@ -69,64 +85,57 @@ form:
         footer_text:
           type: text
           label: Text at the bottom
-          help: Empty means the name of your site
-    sec1:
-      type: section
-      title: Basic Settings
-      underline: true
-      fields:
+          help: In Pond, leave this blank to show the site name.
         title_in_menu:
           type: text
           label: Title in menu
-          help:  If you do not worry about styling, just enter a short title. But you can also provide a HTML string with inline styles here to easily style the title in the menu.
-    sec2:
-      type: section
-      title: Markdown Notices Settings
-      text:  "<strong>Note: </strong> These settings are only applicable, if built-in css of markdown notices plugin is not used. You can disable usage of built-in css in the settings of the markdown notices plugin. The Rana theme will then automatically use its own styles for the notices. These include a small text. You can specify here, which text appears above the respective notice."
-      underline: true
-      fields:          
-        notice.yellow:
-            type: text
-            label: Yellow markown notice text
-        notice.red:
-            type: text
-            label: Red markown notice text
-        notice.blue:
-            type: text
-            label: Blue markown notice text
-        notice.green:
-            type: text
-            label: Green markown notice text
+          help: Leave blank to use the site name in Pond.
     sec3:
       type: section
-      title: Responsive settings
-      text:  Read the <a href="https://github.com/danzinger/grav-theme-rana#settings">documentation</a> for infomation on these settings.
+      title: Navigation
       underline: true
       fields:
         desktop_mode:
-            type: toggle
-            label: Desktop friendly mode.
-            help:  Off-canvas-menu is always open if screen is wider than value given below.
-            highlight: 1
-            default: 0
-            options:
-                1: PLUGIN_ADMIN.ENABLED
-                0: PLUGIN_ADMIN.DISABLED
-            validate:
-                type: bool
+          type: toggle
+          label: Keep the menu open on wide screens
+          help: Useful for a guide or course. Shop windows always use the compact menu.
+          highlight: 1
+          default: 0
+          options:
+            1: PLUGIN_ADMIN.ENABLED
+            0: PLUGIN_ADMIN.DISABLED
+          validate:
+            type: bool
         desktop_min_width:
-            type: number
-            label: Desktop min width (pixels)
-            help:  Applies only in desktop friendly mode. If the screen width is wider than the given amount of pixels, the off-canvas menu is always open.
-            default: 1200
+          type: number
+          label: Minimum screen width in pixels
+          default: 1170
         parents_routable:
-            type: toggle
-            label: Parent pages routable in menu/breadcrumbs
-            help: If you have (routable) pages with subpages (parents) and you want these parents to be routable from the menu and from the breadcrumbs, use this option. In the menu, the name then opens the parent page and the arrow next to it shows the subpages.
-            highlight: 1
-            default: 0
-            options:
-                1: PLUGIN_ADMIN.ENABLED
-                0: PLUGIN_ADMIN.DISABLED
-            validate:
-                type: bool
+          type: toggle
+          label: Open parent pages in Classic
+          help: The name opens the page and the arrow shows its children. Pond always works this way.
+          highlight: 1
+          default: 0
+          options:
+            1: PLUGIN_ADMIN.ENABLED
+            0: PLUGIN_ADMIN.DISABLED
+          validate:
+            type: bool
+    sec2:
+      type: section
+      title: Markdown Notices
+      text: Labels for the Markdown Notices plugin when its built-in styles are off.
+      underline: true
+      fields:
+        notice.yellow:
+          type: text
+          label: Yellow notice
+        notice.red:
+          type: text
+          label: Red notice
+        notice.blue:
+          type: text
+          label: Blue notice
+        notice.green:
+          type: text
+          label: Green notice

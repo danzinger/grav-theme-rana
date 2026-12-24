@@ -2,23 +2,30 @@
 {% extends 'partials/base.html.twig' %}
 {% block content %}
 {% set h = page.header %}
-{% set map = h.contact.map ?: (h.contact.address ? 'https://www.google.com/maps/search/?api=1&query=' ~ h.contact.address|striptags|replace({"\n": ' '})|url_encode) %}
-{% set wa = (h.contact.whatsapp|default(''))|regex_replace('/[^0-9]/', '') %}
 {% if page.content|trim %}<section class="part intro"><div class="text">{{ page.content|raw }}</div></section>{% endif %}
 
 {% if h.products.items %}
 <section class="part products" id="products">
-    <div class="part-head"><h2>{{ h.products.title ?: 'THEME_RANA.PRODUCTS'|t }}</h2>{% if h.products.text %}<p>{{ h.products.text }}</p>{% endif %}</div>
+    <div class="part-head">
+        <h2>{{ h.products.title ?: 'THEME_RANA.PRODUCTS'|t }}</h2>
+        {% if h.products.text %}<p>{{ h.products.text }}</p>{% endif %}
+    </div>
     <ul class="goods{{ h.products.items|length < 4 ? ' is-few' }}">
         {% for item in h.products.items %}
-        {% set photo = item.image ? page.media[item.image] : null %}
-        <li>
-            <span class="pad-shape">{% if photo %}{{ photo.cropZoom(720, 720).quality(80).loading('lazy').html('', item.name, '')|raw }}{% else %}<span class="pond" data-mini data-pond="{{ item.name|striptags|e('html_attr') }}"><canvas aria-hidden="true"></canvas></span>{% endif %}</span>
-            <h3>{{ item.name }}</h3>
-            {% if item.price %}<p class="price">{{ item.price }}</p>{% endif %}
-            {% if item.text %}<p class="good-text">{{ item.text }}</p>{% endif %}
-            {% if wa and h.products.order is not same as(false) %}<a class="order" href="https://wa.me/{{ wa }}?text={{ 'THEME_RANA.ORDER_TEXT'|t(item.name ~ (item.price ? ' (' ~ item.price ~ ')'))|url_encode }}" rel="noopener">{% include 'partials/pond/icon.html.twig' with {icon: 'whatsapp'} %}{{ 'THEME_RANA.ORDER'|t }}<span class="sr">: {{ item.name }}</span></a>{% endif %}
-        </li>
+            {% set photo = item.image ? page.media[item.image] : null %}
+            <li>
+                {% include 'partials/pond/pad.html.twig' with {photo: photo, size: 720, name: item.name} only %}
+                <h3>{{ item.name }}</h3>
+                {% if item.price %}<p class="price">{{ item.price }}</p>{% endif %}
+                {% if item.text %}<p class="good-text">{{ item.text }}</p>{% endif %}
+                {% if whatsapp and (h.products.order ?? true) %}
+                    {% set order = item.name ~ (item.price ? ' (' ~ item.price ~ ')') %}
+                    <a class="order" href="https://wa.me/{{ whatsapp }}?text={{ 'THEME_RANA.ORDER_TEXT'|t(order)|url_encode }}" rel="noopener">
+                        {% include 'partials/pond/icon.html.twig' with {icon: 'whatsapp'} %}
+                        {{ 'THEME_RANA.ORDER'|t }}<span class="sr"> {{ item.name }}</span>
+                    </a>
+                {% endif %}
+            </li>
         {% endfor %}
     </ul>
 </section>
@@ -26,14 +33,24 @@
 
 {% if h.journey.items %}
 <section class="part journey" id="journey" data-frog="{{ h.frog|default('')|e('html_attr') }}">
-    <div class="part-head"><h2>{{ h.journey.title ?: 'THEME_RANA.JOURNEY'|t }}</h2>{% if h.journey.text %}<p>{{ h.journey.text }}</p>{% endif %}</div>
+    <div class="part-head">
+        <h2>{{ h.journey.title ?: 'THEME_RANA.JOURNEY'|t }}</h2>
+        {% if h.journey.text %}<p>{{ h.journey.text }}</p>{% endif %}
+    </div>
     <div class="stream">
         <svg class="stream-water" aria-hidden="true"><path class="stream-shore"/><path class="stream-body"/><path class="stream-deep"/><path class="stream-glint"/><path class="stream-glint is-left"/></svg>
         <ol>
             {% for item in h.journey.items %}
             {% set photo = item.image ? page.media[item.image] : null %}
             <li class="stop{{ photo ? '' : ' no-photo' }}">
-                <span class="stop-pad" aria-hidden="true"><svg viewBox="0 0 100 100"><path class="stop-leaf" d="M50 50 95 34A48 48 0 1 0 97 55Z"/><path class="stop-veins" d="M50 50 13 28M50 50 30 11M50 50 58 7M50 50 82 18M50 50 5 55M50 50 20 82M50 50 46 94M50 50 74 88M50 50 91 70"/></svg><svg class="stop-flower" viewBox="-50 -50 100 100"><g class="f1">{% for a in 0..7 %}<path transform="rotate({{ a * 45 }})" d="M0 0C16-14 12-40 0-48-12-40-16-14 0 0Z"/>{% endfor %}</g><g class="f2">{% for a in 0..6 %}<path transform="rotate({{ a * 51.4 + 20 }})" d="M0 0C12-10 9-28 0-34-9-28-12-10 0 0Z"/>{% endfor %}</g><circle r="8" fill="#f3bd35"/></svg></span>
+                <span class="stop-pad" aria-hidden="true">
+                    <svg viewBox="0 0 100 100"><path class="stop-leaf" d="M50 50 95 34A48 48 0 1 0 97 55Z"/><path class="stop-veins" d="M50 50 13 28M50 50 30 11M50 50 58 7M50 50 82 18M50 50 5 55M50 50 20 82M50 50 46 94M50 50 74 88M50 50 91 70"/></svg>
+                    <svg class="stop-flower" viewBox="-50 -50 100 100">
+                        <g class="f1">{% for a in 0..7 %}<path transform="rotate({{ a * 45 }})" d="M0 0C16-14 12-40 0-48-12-40-16-14 0 0Z"/>{% endfor %}</g>
+                        <g class="f2">{% for a in 0..6 %}<path transform="rotate({{ a * 51.4 + 20 }})" d="M0 0C12-10 9-28 0-34-9-28-12-10 0 0Z"/>{% endfor %}</g>
+                        <circle r="8" fill="#f3bd35"/>
+                    </svg>
+                </span>
                 <div class="stop-text">
                     {% if item.when %}<p class="stop-when">{{ item.when }}</p>{% endif %}
                     <h3>{{ item.title }}</h3>
@@ -50,7 +67,10 @@
 
 {% if h.prices.items %}
 <section class="part prices" id="prices">
-    <div class="part-head"><h2>{{ h.prices.title ?: 'THEME_RANA.PRICES'|t }}</h2>{% if h.prices.text %}<p>{{ h.prices.text }}</p>{% endif %}</div>
+    <div class="part-head">
+        <h2>{{ h.prices.title ?: 'THEME_RANA.PRICES'|t }}</h2>
+        {% if h.prices.text %}<p>{{ h.prices.text }}</p>{% endif %}
+    </div>
     <div class="price-groups">
         {% set open = false %}{% set group = null %}
         {% for item in h.prices.items %}
@@ -72,40 +92,64 @@
     <ul class="photos">
         {% for item in h.gallery.items %}
         {% set photo = item.image ? page.media[item.image] : null %}
-        {% if photo %}<li><a style="aspect-ratio: {{ photo.get('width')|default(4) }} / {{ photo.get('height')|default(3) }}" href="{{ photo.cropResize(1600, 1600).quality(84).url }}" data-text="{{ item.text|default('')|e('html_attr') }}">{{ photo.cropResize(1000, 1000).quality(80).loading('lazy').html('', item.text|default(''), '')|raw }}</a></li>{% endif %}
+        {% if photo %}
+        <li>
+            <a style="aspect-ratio: {{ photo.get('width')|default(4) }} / {{ photo.get('height')|default(3) }}"
+               href="{{ photo.cropResize(1600, 1600).quality(84).url }}"
+               {% if not item.text %}aria-label="{{ 'THEME_RANA.GALLERY'|t }} {{ loop.index }}"{% endif %}>
+                {{ photo.cropResize(1000, 1000).quality(80).loading('lazy').html('', item.text|default(''), '')|raw }}
+            </a>
+        </li>
+        {% endif %}
         {% endfor %}
     </ul>
-    <dialog class="big-photo"><img alt=""><p></p><button type="button" class="round-button" aria-label="{{ 'THEME_RANA.CLOSE'|t }}"><svg class="icon" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg></button></dialog>
+    <dialog class="big-photo" aria-label="{{ h.gallery.title ?: 'THEME_RANA.GALLERY'|t }}">
+        <button type="button" class="round-button close-photo" aria-label="{{ 'THEME_RANA.CLOSE'|t }}">
+            {% include 'partials/pond/icon.html.twig' with {icon: 'close'} %}
+        </button>
+        <img alt="">
+        <div class="photo-controls">
+            <button type="button" class="round-button" data-step="-1" aria-label="{{ 'THEME_RANA.PREVIOUS'|t }}">←</button>
+            <p aria-live="polite"></p>
+            <button type="button" class="round-button" data-step="1" aria-label="{{ 'THEME_RANA.NEXT'|t }}">→</button>
+        </div>
+    </dialog>
 </section>
 {% endif %}
 
-{% if h.hours.items or h.contact %}
+{% set c = h.contact|default([])|filter(value => value) %}
+{% if h.hours.items or c %}
 <section class="visit" id="visit">
     <div class="visit-inner">
         <h2>{{ h.contact.title ?: 'THEME_RANA.VISIT'|t }}</h2>
         {% if h.hours.items %}
-        <div class="hours" data-hours="{{ h.hours.items|json_encode|e('html_attr') }}" data-timezone="{{ h.hours.timezone|default('')|e('html_attr') }}" data-open="{{ 'THEME_RANA.OPEN'|t }}" data-until="{{ 'THEME_RANA.OPEN_UNTIL'|t('%s')|e('html_attr') }}" data-closed="{{ 'THEME_RANA.CLOSED'|t }}">
+        <div class="hours" data-timezone="{{ h.hours.timezone|default(rana.timezone) }}"
+             data-until="{{ 'THEME_RANA.OPEN_UNTIL'|t('%s') }}" data-closed="{{ 'THEME_RANA.CLOSED'|t }}">
             <h3>{{ h.hours.title ?: 'THEME_RANA.HOURS'|t }}</h3>
             <p class="open-now" hidden></p>
             <dl>
                 {% for row in h.hours.items %}
-                <div data-from="{{ row.from }}" data-to="{{ row.to ?: row.from }}"><dt>{{ 'GRAV.DAYS_OF_THE_WEEK'|ta(row.from - 1) }}{% if row.to and row.to != row.from %} – {{ 'GRAV.DAYS_OF_THE_WEEK'|ta(row.to - 1) }}{% endif %}</dt><dd>{{ row.open }} – {{ row.close }}</dd></div>
+                <div data-from="{{ row.from }}" data-to="{{ row.to ?: row.from }}">
+                    <dt>{{ 'GRAV.DAYS_OF_THE_WEEK'|ta(row.from - 1) }}{% if row.to and row.to != row.from %} – {{ 'GRAV.DAYS_OF_THE_WEEK'|ta(row.to - 1) }}{% endif %}</dt>
+                    <dd><time>{{ row.open }}</time> – <time>{{ row.close }}</time></dd>
+                </div>
                 {% endfor %}
             </dl>
             {% if h.hours.note %}<p class="note">{{ h.hours.note }}</p>{% endif %}
         </div>
         {% endif %}
-        {% set c = h.contact %}
+        {% if c %}
         <div class="contact">
             {% if c.address %}<address>{{ c.address|striptags|nl2br|raw }}</address>{% endif %}
             {% if map %}<a class="button" href="{{ map|e('html_attr') }}" rel="noopener">{% include 'partials/pond/icon.html.twig' with {icon: 'map'} %}{{ 'THEME_RANA.DIRECTIONS'|t }}</a>{% endif %}
             <ul>
-                {% if c.phone %}<li>{% include 'partials/pond/icon.html.twig' with {icon: 'call'} %}<a href="tel:{{ c.phone|regex_replace('/[^0-9+]/', '') }}">{{ c.phone }}</a></li>{% endif %}
-                {% if wa %}<li>{% include 'partials/pond/icon.html.twig' with {icon: 'whatsapp'} %}<a href="https://wa.me/{{ wa }}" rel="noopener">{{ c.whatsapp }}</a></li>{% endif %}
+                {% if c.phone %}<li>{% include 'partials/pond/icon.html.twig' with {icon: 'call'} %}<a href="tel:{{ phone }}">{{ c.phone }}</a></li>{% endif %}
+                {% if whatsapp %}<li>{% include 'partials/pond/icon.html.twig' with {icon: 'whatsapp'} %}<a href="https://wa.me/{{ whatsapp }}" rel="noopener">{{ c.whatsapp }}</a></li>{% endif %}
                 {% if c.email %}<li>{% include 'partials/pond/icon.html.twig' with {icon: 'email'} %}<a href="mailto:{{ c.email }}">{{ c.email }}</a></li>{% endif %}
                 {% if c.instagram %}<li>{% include 'partials/pond/icon.html.twig' with {icon: 'instagram'} %}<a href="https://www.instagram.com/{{ c.instagram|trim('@') }}/" rel="noopener">@{{ c.instagram|trim('@') }}</a></li>{% endif %}
             </ul>
         </div>
+        {% endif %}
     </div>
 </section>
 {% endif %}

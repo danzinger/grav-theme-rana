@@ -1,7 +1,11 @@
 {% extends 'partials/base.html.twig' %}
 
 {% block content %}{% if config.theme.look != 'classic' %}
-    {{ page.content|raw }}
+    {# Editors often repeat the page title as the first Markdown heading.
+       Keep headings with formatting, links or anchor IDs intact. #}
+    {% set body = page.content|trim %}
+    {% set heading = '<h1>' ~ title|e('html') ~ '</h1>' %}
+    {{ (body starts with heading ? body|slice(heading|length) : body)|raw }}
     {% include 'partials/pond/tiles.html.twig' %}
     {% include 'partials/pond/neighbours.html.twig' %}
 {% else %}

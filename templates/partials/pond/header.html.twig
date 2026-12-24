@@ -1,5 +1,5 @@
 {% set photo = page.header.header_image ? page.media[page.header.header_image] : null %}
-{% set text = page.header.header_text ?: (rana.is_home and not rana.mini ? site.description ?: site.metadata.description) %}
+{% set text = page.header.header_text ?: (rana.is_home and not rana.mini ? site.description) %}
 {% set by_name = rana.is_home and title == rana.name %}
 <header class="pond pond-head{{ rana.is_home ? ' is-home' }}{{ photo ? ' has-photo' }}" data-pond="{{ title|striptags|e('html_attr') }}"{% if page.header.frog %} data-frog="{{ page.header.frog|e('html_attr') }}"{% endif %}{% if by_name %} data-site-art="data-pond"{% endif %}>
     <canvas aria-hidden="true"></canvas>
@@ -10,24 +10,34 @@
         </a>
         {% if rana.crumbs %}
         <ol class="crumbs">
-            {% for crumb in rana.crumbs %}<li>{% if crumb.routable %}<a href="{{ crumb.url }}">{{ crumb.menu }}</a>{% else %}<span>{{ crumb.menu }}</span>{% endif %}</li>{% endfor %}
+            {% for crumb in rana.crumbs %}
+                <li>
+                    {% if crumb.routable %}<a href="{{ crumb.url }}">{{ crumb.menu }}</a>
+                    {% else %}<span>{{ crumb.menu }}</span>{% endif %}
+                </li>
+            {% endfor %}
         </ol>
         {% endif %}
         {% if not side %}
         <ul class="bar-links">
             {% include 'partials/pond/anchors.html.twig' %}
-            {% for p in rana.root.children.visible if rana.root.children.visible|length < 7 and p.path != rana.home.path %}
-            <li><a href="{{ p.url }}"{% if p.active or p.activeChild %} aria-current="{{ p.active ? 'page' : 'true' }}"{% endif %}>{{ p.menu }}</a></li>
-            {% endfor %}
+            {% set links = rana.root.children.visible %}
+            {% if links|length < 7 %}
+                {% for p in links %}
+                    {% if p.path != rana.home.path and p.routable %}
+                        <li><a href="{{ p.url }}"{% if p.active or p.activeChild %} aria-current="{{ p.active ? 'page' : 'true' }}"{% endif %}>{{ p.menu }}</a></li>
+                    {% endif %}
+                {% endfor %}
+            {% endif %}
         </ul>
         {% endif %}
         <div class="bar-buttons">
             {% if config.plugins.tntsearch.enabled and not rana.mini %}
             <a class="round-button" href="{{ base_url }}{{ config.plugins.tntsearch.search_route }}" aria-label="{{ 'THEME_RANA.SEARCH'|t }}">{% include 'partials/pond/icon.html.twig' with {icon: 'search'} %}</a>
             {% endif %}
-            <div id="toggle-button" class="menu-button">
-                <div class="toggle-button hamburger round-button" role="button" tabindex="0" aria-label="{{ 'THEME_RANA.MENU'|t }}" aria-controls="menu" aria-expanded="false"><span></span><span></span><span></span></div>
-            </div>
+            <button type="button" class="menu-button hamburger round-button" id="toggle-button" popovertarget="menu" aria-label="{{ 'THEME_RANA.MENU'|t }}">
+                <span></span><span></span><span></span>
+            </button>
         </div>
     </div>
     {% if photo %}
@@ -41,12 +51,18 @@
             {% if page.header.place %}<span>{{ page.header.place }}</span>{% endif %}
             {% if page.header.hours.items %}<span class="open-now" hidden></span>{% endif %}
         </div>
-        {% if whatsapp or phone %}
+        {% endif %}
+        {% set link = page.header.button_url|default('')|trim %}
+        {% if page.header.button_label and link matches '~^(https?://|mailto:|tel:|/|#|[^:/?#]+(?:[/?#]|$))~i' %}
+        <div class="head-buttons">
+            <a class="button" href="{{ (link matches '/^(mailto:|tel:|#)/i' ? link : url(link))|e('html') }}">{{ page.header.button_label|e('html') }}</a>
+        </div>
+        {% elseif shop and (whatsapp or phone) %}
         <div class="head-buttons">
             {% if whatsapp %}<a class="button" href="https://wa.me/{{ whatsapp }}" rel="noopener">{% include 'partials/pond/icon.html.twig' with {icon: 'whatsapp'} %}{{ 'THEME_RANA.WHATSAPP'|t }}</a>{% endif %}
             {% if phone %}<a class="button is-light" href="tel:{{ phone }}">{% include 'partials/pond/icon.html.twig' with {icon: 'call'} %}{{ 'THEME_RANA.CALL'|t }}</a>{% endif %}
         </div>
-        {% else %}
+        {% elseif shop %}
             {% for key in ['products', 'journey', 'prices', 'gallery'] %}
                 {% set section = attribute(page.header, key) %}
                 {% if section.items and not has_link %}
@@ -54,7 +70,6 @@
                     {% set has_link = true %}
                 {% endif %}
             {% endfor %}
-        {% endif %}
         {% endif %}
         {% if page.header.header_credit %}<p class="head-credit">{{ page.header.header_credit }}</p>{% endif %}
     </div>

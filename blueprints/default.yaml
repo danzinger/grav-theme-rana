@@ -12,56 +12,10 @@ form:
         rana:
           type: tab
           title: Header
+          import@:
+            type: partials/header
+            context: theme://blueprints
           fields:
-            header.header_text:
-              type: textarea
-              label: Text below the title
-              help: "One or two sentences. They also appear below the leaf of this page."
-              rows: 2
-            header.header_image:
-              type: filepicker
-              label: Big photo on the water
-              help: "Upload photos on the first tab, then choose one here. Without a photo you see only the pond."
-              folder: 'self@'
-              preview_images: true
-              accept:
-                - .jpg
-                - .jpeg
-                - .png
-                - .webp
-            header.header_alt:
-              type: text
-              label: What is on the photo
-              help: "For visitors who cannot see it"
-            header.header_credit:
-              type: text
-              label: Who took the photo
-            header.frog:
-              type: select
-              label: Who lives in this pond
-              default: ''
-              options:
-                '': Surprise me
-                tree: Tree frog, bright green
-                green: Water frog, green with spots
-                common: Common frog, brown
-                moor: Moor frog, blue
-                toad: Toad
-            header.palette:
-              type: select
-              label: Colours of this page
-              default: ''
-              options:
-                '': Like the rest of the site
-                pond: Pond
-                mango: Mango
-                hibiscus: Hibiscus
-                chili: Chili
-                midnight: Midnight
-                jade: Jade
-                festival: Festival
-                lilac: Lilac
-                ink: Ink
             header.tiles:
               type: toggle
               label: Show the pages below as lily pads

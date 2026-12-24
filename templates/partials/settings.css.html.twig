@@ -1,4 +1,11 @@
 <style>
+    {% if logo %}
+        .breadcrumbs-wrapper .own-logo { max-width: min(7rem, 24vw); max-height: 75%; }
+    {% endif %}
+    {% if accent %}
+        .content a, .sidebar-nav .metismenu li a.active-page { color: {{ accent }}; }
+        .primary-nav-ul .navbar-button-li.menu-button { background: {{ accent }}; }
+    {% endif %}
     {% if not config.plugins['markdown-notices'].built_in_css %}
         .notices.yellow p::after {
         content: "{{config.theme.notice.yellow}}";

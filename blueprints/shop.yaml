@@ -12,56 +12,16 @@ form:
         rana:
           type: tab
           title: Start
+          import@:
+            type: partials/header
+            context: theme://blueprints
           fields:
-            header.header_text:
-              type: textarea
-              label: Text below the name
-              rows: 2
+            header.tiles:
+              unset@: true
             header.place:
               type: text
               label: Town
               placeholder: Rajshahi, Bangladesh
-            header.header_image:
-              type: filepicker
-              label: Big photo on the water
-              help: "Upload photos on the first tab, then choose one here. Without a photo you see only the pond."
-              folder: 'self@'
-              preview_images: true
-              accept:
-                - .jpg
-                - .jpeg
-                - .png
-                - .webp
-            header.header_alt:
-              type: text
-              label: What is on the photo
-              help: "For visitors who cannot see it"
-            header.frog:
-              type: select
-              label: Who lives in this pond
-              default: ''
-              options:
-                '': Surprise me
-                tree: Tree frog, bright green
-                green: Water frog, green with spots
-                common: Common frog, brown
-                moor: Moor frog, blue
-                toad: Toad
-            header.palette:
-              type: select
-              label: Colours of this page
-              default: ''
-              options:
-                '': Like the rest of the site
-                pond: Pond
-                mango: Mango
-                hibiscus: Hibiscus
-                chili: Chili
-                midnight: Midnight
-                jade: Jade
-                festival: Festival
-                lilac: Lilac
-                ink: Ink
         goods:
           type: tab
           title: Products
@@ -70,7 +30,7 @@ form:
               type: display
               size: large
               label: ''
-              content: "What you sell. Every product gets a button that opens WhatsApp with the order already written. Leave this tab empty and visitors do not see it."
+              content: "Add what you sell. For order buttons, enter your WhatsApp number under Contact. Leave any section empty to hide it."
             header.products.title:
               type: text
               label: Heading
@@ -241,7 +201,7 @@ form:
               type: display
               size: large
               label: ''
-              content: "Visitors see whether you are open right now."
+              content: "Use 24-hour times. For an overnight shift, enter the closing time on the following morning."
             header.hours.title:
               type: text
               label: Heading
@@ -267,7 +227,9 @@ form:
                 .to:
                   type: select
                   label: To
+                  default: ''
                   options:
+                    '': Same day
                     1: Monday
                     2: Tuesday
                     3: Wednesday
@@ -290,12 +252,12 @@ form:
             header.hours.timezone:
               type: select
               label: Time zone
-              help: "Where your shop is, so that \"Open now\" is right for everybody"
+              help: "Use the time zone of your shop, even for visitors abroad."
               size: medium
               data-options@: '\Grav\Common\Utils::timezones'
               default: ''
               options:
-                '': Like the site
+                '': Use the site time zone
         reach:
           type: tab
           title: Contact

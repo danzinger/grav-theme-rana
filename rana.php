@@ -13,9 +13,6 @@ class Rana extends Theme
         ];
     }
 
-    /**
-     * What the "Pond" look needs to know about the current page: name of the site, menu, colours, contact, neighbours
-     */
     public function onTwigSiteVariables()
     {
         if ($this->isAdmin() || $this->config->get('theme.look', 'pond') === 'classic') {
@@ -30,60 +27,64 @@ class Rana extends Theme
         $pages = $this->grav['pages'];
         $top = $pages->root();
 
-        // The page itself, its parent, the parent of the parent ...
+        // A mini site has its own home, settings and chapter order.
         $chain = [];
-        for ($p = $page; $p instanceof PageInterface && $p->path() !== $top->path() && count($chain) < 30; $p = $p->parent()) {
-            $chain[] = $p;
-        }
-
-        // A page with "mini_site: true" is a site of its own, with its own name and menu
         $mini = null;
-        foreach ($chain as $p) {
+        for ($p = $page; $p instanceof PageInterface && $p->path() !== $top->path(); $p = $p->parent()) {
             if ($this->setting($p, 'mini_site')) {
                 $mini = $p;
                 break;
             }
+            $chain[] = $p;
+        }
+        $crumbs = array_reverse(array_slice($chain, 1));
+        if ($mini) {
+            $chain[] = $mini;
         }
 
-        $home = $mini;
-        foreach ($mini ? [] : $top->children() as $child) {
-            if ($child->home()) {
-                $home = $child;
-                break;
-            }
-        }
+        $home = $mini ?: $pages->find('/');
         $start = $mini ?: $top;
+        $isHome = $home && $home->path() === $page->path();
 
         $order = $mini ? [$mini] : [];
         $this->collect($start, $order);
-        $position = null;
+        $previous = $next = null;
         foreach ($order as $i => $entry) {
             if ($entry->path() === $page->path()) {
-                $position = $i;
+                $previous = $order[$i - 1] ?? null;
+                $next = $order[$i + 1] ?? null;
                 break;
             }
         }
 
-        $crumbs = [];
-        foreach (array_slice($chain, 1) as $p) {
-            if ($mini && $p->path() === $mini->path()) {
-                break;
+        // A home page often has siblings instead of children.
+        $tiles = [];
+        if ($this->setting($page, 'tiles') ?? ($page->template() !== 'toc-page')) {
+            $below = $page->children()->visible();
+            if ($isHome && !$below->count()) {
+                $below = $start->children()->visible();
             }
-            array_unshift($crumbs, $p);
+            foreach ($below as $child) {
+                if ($child->path() !== $page->path() && ($child->routable() || $child->children()->visible()->count())) {
+                    $tiles[] = $child;
+                }
+            }
         }
 
         $this->grav['twig']->twig_vars['rana'] = [
             'root' => $start,
             'mini' => $mini,
             'home' => $home,
-            'is_home' => $home && $home->path() === $page->path(),
+            'is_home' => $isHome,
+            'tiles' => $tiles,
+            'timezone' => date_default_timezone_get(),
             'name' => $mini ? $mini->title() : $this->config->get('site.title'),
             'palette' => $this->nearest($chain, 'palette') ?: $this->config->get('theme.palette', 'pond'),
             'menu' => $this->nearest($chain, 'menu_position') ?: ($this->config->get('theme.desktop_mode') ? 'side' : 'top'),
             'contact' => (array)($this->nearest($chain, 'contact') ?: ($home ? $this->setting($home, 'contact') : [])),
             'crumbs' => $crumbs,
-            'previous' => $position !== null ? ($order[$position - 1] ?? null) : null,
-            'next' => $position !== null ? ($order[$position + 1] ?? null) : null
+            'previous' => $previous,
+            'next' => $next
         ];
     }
 
@@ -105,9 +106,6 @@ class Rana extends Theme
             $value = $this->setting($page, $name);
             if ($value) {
                 return $value;
-            }
-            if ($this->setting($page, 'mini_site')) {
-                return null;
             }
         }
 

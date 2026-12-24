@@ -5,6 +5,8 @@ look: pond
 palette: pond
 # auto (like the visitor's device), light or dark
 scheme: auto
+use_accent: false
+accent: '#0f6674'
 title_in_menu: ''
 top_left_icon: fas fa-home
 parents_routable: false

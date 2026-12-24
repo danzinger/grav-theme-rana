@@ -1,25 +1,31 @@
 {% macro branch(page) %}
     {% for p in page.children.visible %}
         {% set below = p.header.mini_site ? [] : p.children.visible %}
-        {% set open = p.active or p.activeChild %}
-        {% if below|length > 0 %}
-        <li class="has-parent-link{{ open ? ' mm-active' }}">
-            <a href="{{ p.routable ? p.url : p.children.visible.first.url }}" class="parent-link{{ p.active ? ' active-page' }}"{% if p.active %} aria-current="page"{% endif %}>{{ p.menu }}</a>
-            <button type="button" class="submenu-toggle has-arrow" aria-label="{{ p.menu|striptags|e('html_attr') }}" aria-expanded="{{ open ? 'true' : 'false' }}"></button>
-            <ul class="{{ open ? 'mm-show' : '' }}">{{ _self.branch(p) }}</ul>
+        {% if p.routable or below|length %}
+        <li{% if below|length and p.routable %} class="has-parent-link"{% endif %}>
+            {% if p.routable %}
+            <a href="{{ p.url }}"{% if p.active %} class="active-page" aria-current="page"{% endif %}>{{ p.menu }}</a>
+            {% endif %}
+            {% if below|length %}
+            <details{% if p.active or p.activeChild %} open{% endif %}>
+                <summary class="submenu-toggle">{% if p.routable %}<span class="sr">{{ p.menu }}</span>{% else %}{{ p.menu }}{% endif %}</summary>
+                <ul>{{ _self.branch(p) }}</ul>
+            </details>
+            {% endif %}
         </li>
-        {% else %}
-        <li><a href="{{ p.url }}"{% if p.active %} class="active-page" aria-current="page"{% endif %}>{{ p.menu }}</a></li>
         {% endif %}
     {% endfor %}
 {% endmacro %}
 {% import _self as nav %}
+<button type="button" class="round-button close-menu" popovertarget="menu" popovertargetaction="hide" aria-label="{{ 'THEME_RANA.CLOSE'|t }}">
+    {% include 'partials/pond/icon.html.twig' with {icon: 'close'} %}
+</button>
 <a class="menu-brand" href="{{ rana.home.url ?: base_url ?: '/' }}">
     {% include 'partials/pond/frog.html.twig' %}
     <span class="menu-title"{% if not config.theme.title_in_menu %} data-site-name{% endif %}>{{ config.theme.title_in_menu and not rana.mini ? config.theme.title_in_menu|raw : rana.name|e('html') }}</span>
 </a>
 <nav class="sidebar-nav" aria-label="{{ 'THEME_RANA.MENU'|t }}">
-    <ul class="metismenu" id="metismenu" data-trigger-element=".has-arrow">
+    <ul class="metismenu" id="metismenu">
         {% if rana.mini %}
         <li><a href="{{ rana.home.url }}"{% if rana.is_home %} class="active-page" aria-current="page"{% endif %}>{{ rana.home.header.start_label ?: 'THEME_RANA.HOME'|t }}</a></li>
         {% endif %}

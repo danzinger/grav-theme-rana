@@ -4,16 +4,16 @@
 {% set min = min|default(config.get('plugins.tntsearch.min', 3)) %}
 {% set search_type = search_type|default(config.get('plugins.tntsearch.search_type', 'auto')) %}
 {# Get Search Placeholder from Theme config #}
-{% set placeholder = placeholder|default(config.get('theme.placeholder', 'Search...x')) %}
+{% set placeholder = placeholder|default(config.get('theme.placeholder', 'Search...')) %}
 
 {% set live_update = in_page ? live_update|default(config.get('plugins.tntsearch.live_uri_update', 1)) : 0 %}
 
 {% set options = { uri: url, limit: limit, snippet: snippet, min: min, in_page: in_page, live_update: live_update, search_type: search_type } %}
 
-<form role="form" class="tntsearch-form">
+<form role="search" class="tntsearch-form">
     {% block tntsearch_input %}
     <div id="tntsearch-wrapper" class="custom-search form-group{{ dropdown ? ' tntsearch-dropdown' : '' }}">
-        <input type="text" class="search-input form-control tntsearch-field{{ in_page ? ' tntsearch-field-inpage' : '' }}" data-tntsearch="{{ options|json_encode|e('html_attr') }}" placeholder="{{ placeholder }}" value="{{ not dropdown ? query|e : '' }}" autofocus>
+        <input type="text" aria-label="{{ placeholder }}" class="search-input form-control tntsearch-field{{ in_page ? ' tntsearch-field-inpage' : '' }}" data-tntsearch="{{ options|json_encode|e('html_attr') }}" placeholder="{{ placeholder }}" value="{{ not dropdown ? query|e : '' }}" autofocus>
         {# <span class="tntsearch-clear"{{ not query or dropdown ? ' style="display: none;"' : '' }}>&times;</span> #}
         <span class="tntsearch-clear" style="display: none;"></span>
     </div>

@@ -1,5 +1,6 @@
 {% extends 'partials/base.html.twig' %} {% block content %}{% if config.theme.look != 'classic' %}
     <div class="toc-page">{{ page.content|raw }}</div>
+    {% include 'partials/pond/tiles.html.twig' %}
     {% include 'partials/pond/neighbours.html.twig' %}
 {% else %}
 <div class="content-header">
