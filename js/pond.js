@@ -483,42 +483,6 @@
         c.drawImage(this.water, 0, 0);
         c.setTransform(this.ratio, 0, 0, this.ratio, 0, 0);
 
-        this.tadpoles.forEach(function (t) {
-            var turn = Math.sin(now / 1300 + t.p) * 0.5, speed = t.v;
-            if (self.pointer) {
-                var dx = t.x - self.pointer.x, dy = t.y - self.pointer.y, d = Math.hypot(dx, dy);
-                if (d < 130) {
-                    var away = Math.atan2(dy, dx), diff = Math.atan2(Math.sin(away - t.a), Math.cos(away - t.a));
-                    turn = diff * 6;
-                    speed = 150;
-                }
-            }
-            t.a += turn * step;
-            t.x += Math.cos(t.a) * speed * step;
-            t.y += Math.sin(t.a) * speed * step;
-            if (t.x < area.x) t.x = area.x + area.w;
-            if (t.x > area.x + area.w) t.x = area.x;
-            if (t.y < -10) t.y = self.h * 0.9;
-            if (t.y > area.y + area.h) t.y = 0;
-            c.save();
-            if (self.texts.some(b => t.x >= b.l - 10 && t.x <= b.r + 10 && t.y >= b.t - 10 && t.y <= b.b + 10)) c.globalAlpha = 0.14;
-            c.translate(t.x, t.y);
-            c.rotate(t.a);
-            c.scale(t.s, t.s);
-            c.fillStyle = c.strokeStyle = night ? 'rgba(2,10,14,.75)' : 'rgba(28,52,54,.62)';
-            c.lineWidth = 2.2;
-            c.lineCap = 'round';
-            c.beginPath();
-            c.moveTo(-4, 0);
-            var wave = Math.sin(now / (speed > 100 ? 45 : 130) + t.p) * 4;
-            c.quadraticCurveTo(-10, wave, -18, -wave);
-            c.stroke();
-            c.beginPath();
-            c.ellipse(0, 0, 6.5, 4.6, 0, 0, 7);
-            c.fill();
-            c.restore();
-        });
-
         this.rings = this.rings.filter(function (r) { return now - r.start < 2600; });
         this.rings.forEach(function (r) {
             for (var i = 0; i < 3; i++) {
@@ -567,19 +531,7 @@
         c.ellipse(x + 3 + high * 22, y + 6 + high * 46, size * 0.36, size * 0.5, f.a, 0, 7);
         c.fill();
         c.restore();
-        this.drawFrog(c, x, y - high * 18, size, f.a, stretch, night, this.mini ? 0 : Math.sin(now / 620) * 0.012);
-
-        if (night && !this.mini) {
-            this.fireflies.forEach(function (l) {
-                var on = Math.max(0, Math.sin(now / 1100 * l[3] + l[2])), fx = l[0] + Math.sin(now / 2600 + l[2]) * 26, fy = l[1] + Math.cos(now / 3100 + l[2]) * 18;
-                var glow = c.createRadialGradient(fx, fy, 0, fx, fy, 15);
-                glow.addColorStop(0, 'rgba(240,250,150,' + on * 0.9 + ')');
-                glow.addColorStop(0.18, 'rgba(214,240,110,' + on * 0.45 + ')');
-                glow.addColorStop(1, 'rgba(214,240,110,0)');
-                c.fillStyle = glow;
-                c.fillRect(fx - 15, fy - 15, 30, 30);
-            });
-        }
+        this.drawFrog(c, x, y - high * 18, size, f.a, stretch, night, 0);
     };
 
     Pond.prototype.jumpTo = function (pad) {
@@ -590,6 +542,7 @@
         this.ring(f.x, f.y, f.pad.r * 1.5);
         f.pad = pad;
         f.jump = { from: { x: f.x, y: f.y }, to: { x: pad.x, y: pad.y }, size: this.size, start: performance.now(), time: 380 + Math.min(420, far * 0.7) };
+        this.run();
     };
 
     Pond.prototype.run = function () {
@@ -598,12 +551,13 @@
         this.running = true;
         window.requestAnimationFrame(function frame(now) {
             if (!self.visible || document.hidden || still.matches || !self.frog) { self.running = false; return; }
-            // 30 pictures a second are enough for a quiet pond
-            if (self.frog.jump || self.pointer || self.morph || now - last > 32) {
-                self.draw(now, Math.min(0.05, last ? (now - last) / 1000 : 0));
-                last = now;
+            self.draw(now, Math.min(0.05, last ? (now - last) / 1000 : 0));
+            last = now;
+            if (self.frog.jump || self.rings.length || self.morph) {
+                window.requestAnimationFrame(frame);
+            } else {
+                self.running = false;
             }
-            window.requestAnimationFrame(frame);
         });
     };
 
@@ -612,8 +566,6 @@
             var b = self.element.getBoundingClientRect();
             return { x: event.clientX - b.left, y: event.clientY - b.top };
         };
-        this.element.addEventListener('pointermove', function (e) { if (e.pointerType !== 'touch') self.pointer = box(e); });
-        this.element.addEventListener('pointerleave', function () { self.pointer = null; });
         this.element.addEventListener('click', function (e) {
             if (still.matches || !self.frog || e.target.closest('a, button')) return;
             var p = box(e), f = self.frog;
@@ -623,22 +575,15 @@
                 return Math.hypot(a.x - p.x, a.y - p.y) - Math.hypot(b.x - p.x, b.y - p.y);
             });
             var nearest = choice[0];
-            if (!nearest) return;
-            // Touch the frog and it always jumps. Otherwise only if another pad is closer to the finger than its own
-            if (on || Math.hypot(nearest.x - p.x, nearest.y - p.y) < Math.hypot(f.pad.x - p.x, f.pad.y - p.y)) self.jumpTo(nearest);
+            if (nearest && (on || Math.hypot(nearest.x - p.x, nearest.y - p.y) < Math.hypot(f.pad.x - p.x, f.pad.y - p.y))) {
+                self.jumpTo(nearest);
+            } else {
+                self.run();
+            }
         });
     };
 
-    // On arrival the frog jumps in from another pad
-    Pond.prototype.arrive = function () {
-        if (still.matches || !this.seats || this.seats.length < 2) return;
-        var self = this;
-        this.frog.pad = this.seats[1];
-        this.frog.x = this.seats[1].x;
-        this.frog.y = this.seats[1].y;
-        this.size = this.measure(this.seats[1]);
-        setTimeout(function () { self.jumpTo(self.seats[0]); }, 900);
-    };
+    Pond.prototype.arrive = function () {};
 
     var ponds = Array.prototype.map.call(document.querySelectorAll('[data-pond]'), function (e) { return new Pond(e); });
     if (!ponds.length) return;

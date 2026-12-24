@@ -1,3 +1,13 @@
+# v2.2.1
+##  12/24/2026
+
+1. [](#improved)
+    * Nested and larger non-shop sites now dock the side menu automatically on desktop screens.
+    * Calmer pond: removed tadpoles, fireflies, the unprompted load jump, and the second scroll-chasing frog; the pond frog now jumps only when clicked/tapped and rests at zero idle CPU.
+1. [](#bugfix)
+    * Preserve the Classic layout automatically when upgrading an existing v1 config file that has no `look` key.
+    * Fix double-escaped Google Maps Directions URLs (`https&#x3A;...` 404 bug) on shop pages and the mobile contact bar.
+
 # v2.2.0
 ##  12/24/2026
 

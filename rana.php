@@ -4,6 +4,7 @@ namespace Grav\Theme;
 use Grav\Common\Data\Data;
 use Grav\Common\Page\Interfaces\PageInterface;
 use Grav\Common\Theme;
+use Grav\Common\Yaml;
 use Grav\Theme\Rana\Colours;
 use Grav\Theme\Rana\Setup;
 use Grav\Theme\Rana\Start;
@@ -19,10 +20,24 @@ class Rana extends Theme
     public static function getSubscribedEvents()
     {
         return [
+            'onThemeInitialized' => ['onThemeInitialized', 100],
             'onAdminSave' => ['onAdminSave', 0],
             'onTwigInitialized' => ['onTwigInitialized', 0],
             'onTwigSiteVariables' => ['onTwigSiteVariables', 0]
         ];
+    }
+
+    /** In-place upgrades from v1 have a saved config without a `look` key: keep them on Classic. */
+    public function onThemeInitialized()
+    {
+        $file = $this->grav['locator']->findResource('config://themes/rana.yaml', true, false);
+        if ($file && is_file($file)) {
+            $raw = Yaml::parse((string)file_get_contents($file));
+            if (is_array($raw) && !array_key_exists('look', $raw)) {
+                $this->config->set('themes.rana.look', 'classic');
+                $this->config->set('theme.look', 'classic');
+            }
+        }
     }
 
     /** Somebody saves the settings of this theme in the admin */
@@ -154,7 +169,7 @@ class Rana extends Theme
             'name' => $mini ? $mini->title() : $this->name(),
             'palette' => $palette,
             'colours' => $palette === 'own' ? Colours::css($colour) : '',
-            'menu' => $this->nearest($chain, 'menu_position') ?: ($this->config->get('theme.desktop_mode') ? 'side' : 'top'),
+            'menu' => $this->nearest($chain, 'menu_position') ?: ($this->config->get('theme.desktop_mode') || ($page->template() !== 'shop' && !$this->isSmall($start)) ? 'side' : 'top'),
             'contact' => (array)($this->nearest($chain, 'contact') ?: ($home ? $this->setting($home, 'contact') : [])),
             'crumbs' => $crumbs,
             'previous' => $previous,
@@ -193,6 +208,18 @@ class Rana extends Theme
         }
 
         return null;
+    }
+
+    private function isSmall($root): bool
+    {
+        $pages = $root->children()->visible();
+        foreach ($pages as $page) {
+            if ($page->children()->visible()->count()) {
+                return false;
+            }
+        }
+
+        return $pages->count() < 7;
     }
 
     /**

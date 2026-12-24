@@ -19,7 +19,7 @@
             </li>
             {% endfor %}
         </ol>
-        <canvas class="stream-frog" width="360" height="360" aria-hidden="true"></canvas>
+        <canvas class="stream-frog" width="360" height="360" aria-hidden="true" hidden></canvas>
     </div>
     {% elseif section.kind == 'cards' %}
     <ul class="goods cards{{ section.items|length < 4 ? ' is-few' }}">

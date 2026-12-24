@@ -61,7 +61,7 @@
     <nav class="phone-bar" aria-label="{{ 'THEME_RANA.CONTACT'|t }}">
         {% if phone %}<a href="tel:{{ phone }}">{% include 'partials/pond/icon.html.twig' with {icon: 'call'} %}{{ 'THEME_RANA.CALL'|t }}</a>{% endif %}
         {% if whatsapp %}<a href="https://wa.me/{{ whatsapp }}" rel="noopener">{% include 'partials/pond/icon.html.twig' with {icon: 'whatsapp'} %}{{ 'THEME_RANA.WHATSAPP'|t }}</a>{% endif %}
-        {% if map %}<a href="{{ map|e('html_attr') }}" rel="noopener">{% include 'partials/pond/icon.html.twig' with {icon: 'map'} %}{{ 'THEME_RANA.DIRECTIONS'|t }}</a>{% endif %}
+        {% if map and map matches '/^https?:\\/\\//i' %}<a href="{{ map }}" rel="noopener">{% include 'partials/pond/icon.html.twig' with {icon: 'map'} %}{{ 'THEME_RANA.DIRECTIONS'|t }}</a>{% endif %}
     </nav>
     {% endif %}
 

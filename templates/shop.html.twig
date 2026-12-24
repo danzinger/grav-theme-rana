@@ -53,7 +53,7 @@
             </li>
             {% endfor %}
         </ol>
-        <canvas class="stream-frog" width="360" height="360" aria-hidden="true"></canvas>
+        <canvas class="stream-frog" width="360" height="360" aria-hidden="true" hidden></canvas>
     </div>
 </section>
 {% endif %}
@@ -134,7 +134,7 @@
         {% if c %}
         <div class="contact">
             {% if c.address %}<address>{{ c.address|striptags|nl2br|raw }}</address>{% endif %}
-            {% if map %}<a class="button" href="{{ map|e('html_attr') }}" rel="noopener">{% include 'partials/pond/icon.html.twig' with {icon: 'map'} %}{{ 'THEME_RANA.DIRECTIONS'|t }}</a>{% endif %}
+            {% if map and map matches '/^https?:\\/\\//i' %}<a class="button" href="{{ map }}" rel="noopener">{% include 'partials/pond/icon.html.twig' with {icon: 'map'} %}{{ 'THEME_RANA.DIRECTIONS'|t }}</a>{% endif %}
             <ul>
                 {% if c.phone %}<li>{% include 'partials/pond/icon.html.twig' with {icon: 'call'} %}<a href="tel:{{ phone }}">{{ c.phone }}</a></li>{% endif %}
                 {% if whatsapp %}<li>{% include 'partials/pond/icon.html.twig' with {icon: 'whatsapp'} %}<a href="https://wa.me/{{ whatsapp }}" rel="noopener">{{ c.whatsapp }}</a></li>{% endif %}
