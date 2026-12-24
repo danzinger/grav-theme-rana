@@ -1,0 +1,68 @@
+{% import 'partials/pond/picture.html.twig' as picture %}
+
+{% macro parts(section) %}
+    {% import 'partials/pond/picture.html.twig' as picture %}
+    {% if section.kind == 'steps' %}
+    <div class="stream">
+        <svg class="stream-water" aria-hidden="true"><path class="stream-shore"/><path class="stream-body"/><path class="stream-deep"/><path class="stream-glint"/><path class="stream-glint is-left"/></svg>
+        <ol>
+            {% for item in section.items %}
+            <li class="stop{{ item.photo or item.code ? '' : ' no-photo' }}">
+                {% include 'partials/pond/stop-pad.html.twig' %}
+                <div class="stop-text">
+                    {% if item.title %}<p class="stop-when">{{ loop.index }}</p><h3>{{ item.title|raw }}</h3>
+                    {% else %}<h3 class="step-number">{{ loop.index }}</h3>{% endif %}
+                    {{ item.text|raw }}
+                </div>
+                {% if item.photo %}<div class="stop-photo">{{ picture.show(item.photo, 900, 675) }}</div>
+                {% elseif item.code %}<div class="stop-photo">{{ item.code|raw }}</div>{% endif %}
+            </li>
+            {% endfor %}
+        </ol>
+        <canvas class="stream-frog" width="360" height="360" aria-hidden="true"></canvas>
+    </div>
+    {% elseif section.kind == 'cards' %}
+    <ul class="goods cards{{ section.items|length < 4 ? ' is-few' }}">
+        {% for item in section.items %}
+        <li>
+            <span class="pad-shape">
+                {% if item.photo %}{{ picture.show(item.photo, 720, 720) }}
+                {% else %}<span class="pond" data-mini data-pond="{{ item.name|e('html_attr') }}"><canvas aria-hidden="true"></canvas></span>{% endif %}
+            </span>
+            <h3>{{ item.title|raw }}</h3>
+            {% if item.text %}<div class="good-text">{{ item.text|raw }}</div>{% endif %}
+        </li>
+        {% endfor %}
+    </ul>
+    {% endif %}
+{% endmacro %}
+{% import _self as make %}
+
+{% if start.intro %}
+<section class="part intro">
+    {% if start.intro.before %}<div class="text content">{{ start.intro.before|raw }}</div>{% endif %}
+    {{ make.parts(start.intro) }}
+    {% if start.intro.after %}<div class="text content">{{ start.intro.after|raw }}</div>{% endif %}
+</section>
+{% endif %}
+
+{% set side = 0 %}
+{% for section in start.sections %}
+{% if section.kind == 'text' %}
+{% set side = side + 1 %}
+<section class="part split{{ side is even ? ' is-turned' }}" id="{{ section.id|e('html_attr') }}">
+    <div class="split-text"><h2>{{ section.title|raw }}</h2><div class="content">{{ section.before|raw }}</div></div>
+    <span class="pad-shape">
+        {% if section.photo %}{{ picture.show(section.photo, 1000, 1000) }}
+        {% else %}<span class="pond" data-mini data-pond="{{ section.name|e('html_attr') }}"><canvas aria-hidden="true"></canvas></span>{% endif %}
+    </span>
+</section>
+{% else %}
+<section class="part{{ section.kind == 'steps' ? ' journey' }}" id="{{ section.id|e('html_attr') }}">
+    <div class="part-head"><h2>{{ section.title|raw }}</h2>{{ section.before|raw }}</div>
+    {{ make.parts(section) }}
+    {% if section.after %}<div class="content after-part">{{ section.after|raw }}</div>{% endif %}
+</section>
+{% endif %}
+{% endfor %}
+{% if rana.tiles %}<div class="part content start-tiles">{% include 'partials/pond/tiles.html.twig' %}</div>{% endif %}

@@ -7,9 +7,13 @@ form:
   fields:
     tabs:
       fields:
+        content:
+          import@:
+            type: partials/photo
+            context: theme://blueprints
         rana:
           type: tab
-          title: Header
+          title: More
           import@:
             type: partials/header
             context: theme://blueprints

@@ -17,4 +17,4 @@ frog: common
 
 Its call is a soft purr that you only hear when you stand right next to the pond.
 
-!!!! Red ones are not sick, and they are not another species. Colour differs from frog to frog.
+> Red ones are not sick, and they are not another species. Colour differs from frog to frog.

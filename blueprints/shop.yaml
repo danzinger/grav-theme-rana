@@ -10,11 +10,6 @@ form:
       active: 1
       fields:
         rana:
-          type: tab
-          title: Start
-          import@:
-            type: partials/header
-            context: theme://blueprints
           fields:
             header.tiles:
               unset@: true

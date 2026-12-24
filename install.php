@@ -4,7 +4,7 @@
  *
  * Rana 2 comes with a new look. A site that already uses Rana 1 keeps the look it has: this writes "look: classic"
  * into its settings (user/config/themes/rana.yaml), together with the former default texts. A new site
- * gets the new look. Both can be changed in the theme settings at any time.
+ * gets the new look. A site on Rana 2.0 or 2.1 keeps its start page. All of it can be changed in the theme settings.
  */
 
 use Grav\Common\Grav;
@@ -19,24 +19,23 @@ use Grav\Common\Yaml;
         }
 
         $version = Yaml::parse(file_get_contents($installed . '/blueprints.yaml'))['version'] ?? '2.0.0';
-        if (version_compare((string)$version, '2.0.0', '>=')) {
+        if (version_compare((string)$version, '2.2.0', '>=')) {
             return;
         }
 
         $file = $locator->findResource('user://config', true) . '/themes/rana.yaml';
         $settings = is_file($file) ? (array)Yaml::parse(file_get_contents($file)) : [];
-        if (isset($settings['look'])) {
-            return;
-        }
-
-        $settings['look'] = 'classic';
-        // Texts that came from the old default settings stay as well
-        $before = is_file($installed . '/rana.yaml') ? (array)Yaml::parse(file_get_contents($installed . '/rana.yaml')) : [];
-        foreach (['title_in_menu', 'footer_text', 'placeholder'] as $name) {
-            if (!array_key_exists($name, $settings) && isset($before[$name])) {
-                $settings[$name] = $before[$name];
+        if (version_compare((string)$version, '2.0.0', '<') && !isset($settings['look'])) {
+            $settings['look'] = 'classic';
+            // Texts that came from the old default settings stay as well
+            $before = is_file($installed . '/rana.yaml') ? (array)Yaml::parse(file_get_contents($installed . '/rana.yaml')) : [];
+            foreach (['title_in_menu', 'footer_text', 'placeholder'] as $name) {
+                if (!array_key_exists($name, $settings) && isset($before[$name])) {
+                    $settings[$name] = $before[$name];
+                }
             }
         }
+        $settings += ['start_page' => false];
 
         if (!is_dir(dirname($file))) {
             mkdir(dirname($file), 0775, true);

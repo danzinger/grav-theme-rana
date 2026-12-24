@@ -5,6 +5,7 @@
  * <div class="pond" data-pond="Page title"><canvas></canvas></div>
  *   data-frog="moor"   a certain frog instead of the one from the title: common, green, tree, moor, toad
  *   data-mini          small version for the tiles: nothing moves
+ *   data-big           one huge pad with the frog on it, in the place where a photo would be
  *
  * Click on the water and the frog jumps to the nearest pad. The tadpoles keep away from the pointer.
  */
@@ -121,7 +122,12 @@
         }
         var before = this.pads;
         this.pads = [];
-        for (var i = 0, tries = 0; i < count && tries < 600; tries++) {
+        if (this.element.hasAttribute('data-big')) {
+            var big = wide ? Math.min(w * 0.2, h * 0.36) : Math.min(w * 0.36, h * 0.21);
+            this.pads.push({ x: wide ? w * 0.74 : w * 0.6, y: wide ? h * 0.51 : 78 + big, r: big, turn: 2.2 + next() * 0.9, flower: false, tone: 0.5, big: true });
+            count++;
+        }
+        for (var i = this.pads.length, tries = 0; i < count && tries < 600; tries++) {
             var letter = (letters[i] || 'r').codePointAt(0);
             var r = unit * (this.mini ? 0.15 : 0.088) * (0.75 + (letter % 13) / 13 * 0.75) * (1 - tries / 900) * (keep.length ? 0.86 : 1);
             var pad = { x: area.x + next() * area.w, y: area.y + next() * area.h, r: r, turn: next() * 6.3, flower: false, tone: next() };
@@ -159,7 +165,7 @@
                 p.to = { x: p.x, y: p.y, r: p.r, turn: p.turn };
             });
         }
-        this.size = this.mini ? home.r * 1.15 : Math.min(home.r * 1.1, 150);
+        this.size = this.measure(home);
         this.tadpoles = [];
         for (i = 0; i < (this.mini ? 0 : wide ? 13 : 7); i++) {
             this.tadpoles.push({ x: area.x + next() * area.w, y: area.y + next() * area.h, a: next() * 6.3, v: 9 + next() * 14, p: next() * 6, s: 0.7 + next() * 0.6 });
@@ -168,6 +174,10 @@
         for (i = 0; i < 16; i++) this.fireflies.push([next() * w, next() * h * 0.8, next() * 6.3, 0.4 + next()]);
         this.area = area;
         this.frog = { x: home.x, y: home.y, a: mix(-0.9, 0.9, next()), pad: home, jump: null };
+    };
+
+    Pond.prototype.measure = function (pad) {
+        return this.mini ? pad.r * 1.15 : pad.big ? pad.r * 1.02 : Math.min(pad.r * 1.1, 150);
     };
 
     Pond.prototype.paint = function () {
@@ -535,6 +545,7 @@
             y = mix(f.jump.from.y, f.jump.to.y, ease);
             high = Math.sin(t * Math.PI);
             stretch = Math.min(1, high * 1.25);
+            this.size = mix(f.jump.size, this.measure(f.pad), ease);
             if (t === 1) {
                 f.x = x = f.jump.to.x;
                 f.y = y = f.jump.to.y;
@@ -578,7 +589,7 @@
         f.a = Math.atan2(pad.y - f.y, pad.x - f.x) + Math.PI / 2;
         this.ring(f.x, f.y, f.pad.r * 1.5);
         f.pad = pad;
-        f.jump = { from: { x: f.x, y: f.y }, to: { x: pad.x, y: pad.y }, start: performance.now(), time: 380 + Math.min(420, far * 0.7) };
+        f.jump = { from: { x: f.x, y: f.y }, to: { x: pad.x, y: pad.y }, size: this.size, start: performance.now(), time: 380 + Math.min(420, far * 0.7) };
     };
 
     Pond.prototype.run = function () {
@@ -625,6 +636,7 @@
         this.frog.pad = this.seats[1];
         this.frog.x = this.seats[1].x;
         this.frog.y = this.seats[1].y;
+        this.size = this.measure(this.seats[1]);
         setTimeout(function () { self.jumpTo(self.seats[0]); }, 900);
     };
 

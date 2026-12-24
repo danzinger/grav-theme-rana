@@ -1,0 +1,33 @@
+form:
+  fields:
+    header.header_image:
+      type: filepicker
+      label: Big photo
+      help: Upload a photo above, then choose it here. Without one you see the pond.
+      folder: 'self@'
+      preview_images: true
+      accept:
+        - .jpg
+        - .jpeg
+        - .png
+        - .webp
+    header.header_text:
+      type: textarea
+      label: Sentence under the title
+      rows: 2
+    header.palette:
+      type: select
+      label: Colours of this page
+      default: ''
+      options:
+        '': Like the rest of the site
+        pond: Pond
+        mango: Mango
+        hibiscus: Hibiscus
+        chili: Chili
+        midnight: Midnight
+        jade: Jade
+        festival: Festival
+        lilac: Lilac
+        ink: Ink
+        own: Your own colour

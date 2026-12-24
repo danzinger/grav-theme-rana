@@ -1,0 +1,4 @@
+{% macro show(photo, width, height) %}
+    {% if photo.medium %}{{ photo.medium.cropZoom(width, height).quality(82).html('', photo.alt, '')|raw }}
+    {% else %}<img src="{{ photo.src|e('html_attr') }}" alt="{{ photo.alt|e('html_attr') }}">{% endif %}
+{% endmacro %}

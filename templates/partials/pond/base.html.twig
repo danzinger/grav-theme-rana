@@ -1,5 +1,7 @@
 {% set scheme = config.theme.scheme in ['light', 'dark'] ? config.theme.scheme : 'light dark' %}
 {% set shop = page.template == 'shop' %}
+{# The text of the start page, set as a website (classes/Start.php) #}
+{% set start = rana.is_start ? rana_start(page) : null %}
 {% set title = headline ?: (rana.is_home and page.title|lower == 'home' ? rana.name : page.title) %}
 {% set side = rana.menu == 'side' and not shop %}
 <!DOCTYPE html>
@@ -29,6 +31,7 @@
     {{ assets.css()|raw }}
     {{ assets.js()|raw }}
     <style>
+        {% if rana.colours %}[data-palette="own"]{{ '{' }}{{ rana.colours|raw }}{{ '}' }}{% endif %}
         {% if accent %}:root { --button: {{ accent }}; }{% endif %}
         {% for color, word in config.theme.notice %}.notices.{{ color }} { --notice-word: "{{ word }}"; }
         {% endfor %}
@@ -41,7 +44,7 @@
     </style>
 {% endblock %}
 </head>
-<body class="rana{{ shop ? ' shop-front' : ' reading' }}{{ side ? ' side-menu' }}{{ rana.is_home ? ' is-home' }}{{ phone or whatsapp or map ? ' has-phone-bar' }}">
+<body class="rana{{ shop ? ' shop-front' : (start ? ' start-front' : ' reading') }}{{ side ? ' side-menu' }}{{ rana.is_home ? ' is-home' }}{{ phone or whatsapp or map ? ' has-phone-bar' }}">
     <a class="skip" href="#main">{{ 'THEME_RANA.SKIP'|t }}</a>
     {% block menu %}
     <div class="main-nav slideout-menu" id="menu" popover>{% include 'partials/pond/menu.html.twig' %}</div>
@@ -49,7 +52,7 @@
     {% block panel %}
     <div class="panel slideout-panel" id="panel">
         {% block navbartop %}{% include 'partials/pond/header.html.twig' %}{% endblock %}
-        <main id="main" class="{{ shop ? 'shop' : 'content' }}">{% block content %}{% endblock %}</main>
+        <main id="main" class="{{ shop or start ? 'shop' : 'content' }}{{ start ? ' start' }}">{% block content %}{% endblock %}</main>
         {% block footer %}{% include 'partials/pond/footer.html.twig' %}{% endblock %}
     </div>
     {% endblock %}

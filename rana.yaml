@@ -3,6 +3,11 @@ enabled: true
 look: pond
 # Colours: pond, mango, hibiscus, chili, midnight, jade, festival, lilac, ink
 palette: pond
+own_color: '#2f8490'
+# Every heading in the text of the start page becomes a section
+start_page: true
+add_page: ''
+add_page_start: false
 # auto (like the visitor's device), light or dark
 scheme: auto
 use_accent: false

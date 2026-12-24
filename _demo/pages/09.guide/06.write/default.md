@@ -16,14 +16,6 @@ You write **bold**, *italic*, [links](../calls) and `code` in plain Markdown, or
 
 > Good things to say deserve some room.
 
-## Notes
-
-! Info: put one exclamation mark in front of a line.
-
-!!! Note: with three it turns blue.
-
-You need the plugin [Markdown Notices](https://github.com/getgrav/grav-plugin-markdown-notices) for these. Turn off its option "Use built-in CSS", then Rana takes care of the design.
-
 ## Code
 
 ```

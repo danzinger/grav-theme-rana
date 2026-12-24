@@ -43,14 +43,7 @@
             {% for item in h.journey.items %}
             {% set photo = item.image ? page.media[item.image] : null %}
             <li class="stop{{ photo ? '' : ' no-photo' }}">
-                <span class="stop-pad" aria-hidden="true">
-                    <svg viewBox="0 0 100 100"><path class="stop-leaf" d="M50 50 95 34A48 48 0 1 0 97 55Z"/><path class="stop-veins" d="M50 50 13 28M50 50 30 11M50 50 58 7M50 50 82 18M50 50 5 55M50 50 20 82M50 50 46 94M50 50 74 88M50 50 91 70"/></svg>
-                    <svg class="stop-flower" viewBox="-50 -50 100 100">
-                        <g class="f1">{% for a in 0..7 %}<path transform="rotate({{ a * 45 }})" d="M0 0C16-14 12-40 0-48-12-40-16-14 0 0Z"/>{% endfor %}</g>
-                        <g class="f2">{% for a in 0..6 %}<path transform="rotate({{ a * 51.4 + 20 }})" d="M0 0C12-10 9-28 0-34-9-28-12-10 0 0Z"/>{% endfor %}</g>
-                        <circle r="8" fill="#f3bd35"/>
-                    </svg>
-                </span>
+                {% include 'partials/pond/stop-pad.html.twig' %}
                 <div class="stop-text">
                     {% if item.when %}<p class="stop-when">{{ item.when }}</p>{% endif %}
                     <h3>{{ item.title }}</h3>

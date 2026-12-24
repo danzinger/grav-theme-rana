@@ -175,8 +175,7 @@
     }
 
     // The journey: a stream from stop to stop. The frog hops along as you scroll, and behind it the lilies open
-    var stream = document.querySelector('.stream');
-    if (!stream || !window.RanaPond) return;
+    if (window.RanaPond) all('.stream').forEach(function (stream) {
     var stops = all('.stop', stream), pads = all('.stop-pad', stream), canvas = stream.querySelector('.stream-frog'), context = canvas.getContext('2d');
     var frog = Object.create(window.RanaPond.prototype), first = window.RanaPond.all[0];
     ['kind', 'skin', 'spots'].forEach(function (n) { frog[n] = first[n]; });
@@ -248,4 +247,5 @@
     new ResizeObserver(measure).observe(stream);
     window.addEventListener('scroll', wake, { passive: true });
     wake();
+    });
 })();

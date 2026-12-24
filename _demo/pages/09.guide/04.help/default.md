@@ -11,4 +11,4 @@ frog: tree
 4. **No slug pellets.** The frogs do that work, and they do it at night.
 5. **A hand at the road.** In March, volunteers carry toads across the street in buckets. They are always one person short.
 
-!!! Please do not bring spawn home from another pond. In many countries it is against the law, and it can carry diseases. If the pond is right, the frogs find it on their own.
+> Please do not bring spawn home from another pond. In many countries it is against the law, and it can carry diseases. If the pond is right, the frogs find it on their own.

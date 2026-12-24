@@ -1,3 +1,18 @@
+# v2.2.0
+##  12/24/2026
+
+1. [](#new)
+    * The start page is designed from your text. The first heading is the big title, every other heading becomes a section, lists turn into lily pads, numbered lists into a stream. A frog sits where your photo will be.
+    * Drop a photo on the start page and it is the big photo.
+    * Your own colour: pick one, and water, flowers, buttons and links follow.
+    * "Add a finished page" in the theme settings: hair salon, juice bar, noodle shop, watch shop, pottery, travel, dance school, maths worksheets or a guide, with photos, as the start page if you like.
+1. [](#improved)
+    * Photo, sentence and colours of a page are on the first tab, next to the text.
+    * Theme settings start with name, logo and colours.
+    * Sites on 2.0 and 2.1 keep their start page, "Start page in sections" switches it on.
+1. [](#bugfix)
+    * Hint boxes of Grav 1.7 are readable, also in the dark.
+
 # v2.1.1
 ##  12/24/2026
 
