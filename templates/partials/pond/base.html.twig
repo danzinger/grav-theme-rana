@@ -11,7 +11,7 @@
     <meta charset="utf-8">
     <title>{{ title|striptags|e('html') }}{% if rana.name and title != rana.name %} | {{ rana.name|striptags|e('html') }}{% endif %}</title>
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <meta name="theme-color" content="{{ (scheme == 'dark' ? rana.chrome.dark : rana.chrome.light)|default('#6fb7bd')|e('html_attr') }}">
+    <meta name="theme-color" content="{{ (scheme == 'dark' ? rana.chrome.dark : rana.chrome.light)|default('#6fb7bd')|e }}">
     <meta name="color-scheme" content="{{ scheme }}">
     <script>window.ranaChrome = {{ rana.chrome|default({light: '#6fb7bd', dark: '#082026'})|json_encode|raw }}; try { var cs = localStorage.getItem('rana-scheme') || '{{ scheme }}'; document.querySelector('meta[name="color-scheme"]').content = cs; var dk = cs === 'dark' || (cs === 'light dark' && matchMedia('(prefers-color-scheme:dark)').matches); document.querySelector('meta[name="theme-color"]').content = dk ? window.ranaChrome.dark : window.ranaChrome.light; } catch (e) {}</script>
     {% include 'partials/metadata.html.twig' %}
@@ -20,15 +20,14 @@
     <link rel="icon" type="image/svg+xml" href="{{ url('theme://images/frog.svg') }}">
     <link rel="canonical" href="{{ page.url(true, true) }}">
     <link rel="preload" href="{{ url('theme://fonts/rubik-normal-latin.woff2') }}" as="font" type="font/woff2" crossorigin>
-    {% block stylesheets %}
-        {% do assets.addCss('theme://css/pond.css', {priority: 99, pipeline: false}) %}
-        {% if url('theme://css/custom.css') %}{% do assets.addCss('theme://css/custom.css', {priority: 70, pipeline: false}) %}{% endif %}
-    {% endblock %}
+    {% block stylesheets %}{% endblock %}
     {% block javascripts %}
         {% if rana.scene != 'clean' %}{% do assets.addJs('theme://js/pond.js', {group: 'bottom'}) %}{% endif %}
         {% do assets.addJs('theme://js/shore.js', {group: 'bottom'}) %}
     {% endblock %}
     {{ assets.css()|raw }}
+    <link href="{{ url('theme://css/pond.css') }}?v={{ rana.version|default('2.3.1') }}" type="text/css" rel="stylesheet">
+    {% if url('theme://css/custom.css') %}<link href="{{ url('theme://css/custom.css') }}?v={{ rana.version|default('2.3.1') }}" type="text/css" rel="stylesheet">{% endif %}
     {{ assets.js()|raw }}
     <style>
         {% if rana.colours %}[data-palette="own"]{{ '{' }}{{ rana.colours|raw }}{{ '}' }}{% endif %}
