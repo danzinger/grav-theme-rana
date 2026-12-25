@@ -5,15 +5,15 @@
 {% set title = headline ?: (rana.is_home and page.title|lower == 'home' ? rana.name : page.title) %}
 {% set side = rana.menu == 'side' and not shop %}
 <!DOCTYPE html>
-<html lang="{{ grav.language.getActive ?: theme_config.default_lang ?: config.site.default_lang ?: 'en' }}" data-palette="{{ rana.palette|default('pond')|e('html_attr') }}">
+<html lang="{{ grav.language.getActive ?: theme_config.default_lang ?: config.site.default_lang ?: 'en' }}" data-palette="{{ rana.palette|default('pond')|e('html_attr') }}" data-scene="{{ rana.scene|default('pond')|e('html_attr') }}" data-font="{{ rana.font|default('friendly')|e('html_attr') }}">
 <head>
 {% block head %}
     <meta charset="utf-8">
     <title>{{ title|striptags|e('html') }}{% if rana.name and title != rana.name %} | {{ rana.name|striptags|e('html') }}{% endif %}</title>
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#a3d3d1">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="{{ (scheme == 'dark' ? rana.chrome.dark : rana.chrome.light)|default('#6fb7bd')|e('html_attr') }}">
     <meta name="color-scheme" content="{{ scheme }}">
-    <script>try { document.querySelector('meta[name="color-scheme"]').content = localStorage.getItem('rana-scheme') || '{{ scheme }}'; } catch (e) {}</script>
+    <script>window.ranaChrome = {{ rana.chrome|default({light: '#6fb7bd', dark: '#082026'})|json_encode|raw }}; try { var cs = localStorage.getItem('rana-scheme') || '{{ scheme }}'; document.querySelector('meta[name="color-scheme"]').content = cs; var dk = cs === 'dark' || (cs === 'light dark' && matchMedia('(prefers-color-scheme:dark)').matches); document.querySelector('meta[name="theme-color"]').content = dk ? window.ranaChrome.dark : window.ranaChrome.light; } catch (e) {}</script>
     {% include 'partials/metadata.html.twig' %}
     {% if page.header.header_text and not page.metadata.description %}<meta name="description" content="{{ page.header.header_text|striptags|e('html_attr') }}">{% endif %}
 
@@ -25,7 +25,7 @@
         {% if url('theme://css/custom.css') %}{% do assets.addCss('theme://css/custom.css', {priority: 70, pipeline: false}) %}{% endif %}
     {% endblock %}
     {% block javascripts %}
-        {% do assets.addJs('theme://js/pond.js', {group: 'bottom'}) %}
+        {% if rana.scene != 'clean' %}{% do assets.addJs('theme://js/pond.js', {group: 'bottom'}) %}{% endif %}
         {% do assets.addJs('theme://js/shore.js', {group: 'bottom'}) %}
     {% endblock %}
     {{ assets.css()|raw }}

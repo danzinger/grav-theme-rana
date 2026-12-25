@@ -21,10 +21,40 @@ class Rana extends Theme
     {
         return [
             'onThemeInitialized' => ['onThemeInitialized', 100],
+            'onAdminTwigTemplatePaths' => ['onAdminTwigTemplatePaths', 0],
             'onAdminSave' => ['onAdminSave', 0],
             'onTwigInitialized' => ['onTwigInitialized', 0],
             'onTwigSiteVariables' => ['onTwigSiteVariables', 0]
         ];
+    }
+
+    /** Palette swatches for the Grav 1.7 and 2.0 Admin picker */
+    public static function paletteSwatches(): array
+    {
+        return [
+            'pond' => ['name' => 'Pond', 'bg' => '#a3d3d1', 'ink' => '#0e2f38', 'a1' => '#0f6674', 'a2' => '#ee7fa8', 'light' => '#6fb7bd', 'dark' => '#082026'],
+            'mango' => ['name' => 'Mango', 'bg' => '#ffcb55', 'ink' => '#40190a', 'a1' => '#c23a10', 'a2' => '#2b8138', 'light' => '#ffb02a', 'dark' => '#291206'],
+            'hibiscus' => ['name' => 'Hibiscus', 'bg' => '#f9a8be', 'ink' => '#470a23', 'a1' => '#b5124b', 'a2' => '#1d6b52', 'light' => '#f2769a', 'dark' => '#270715'],
+            'chili' => ['name' => 'Chili', 'bg' => '#b92a16', 'ink' => '#fff5e9', 'a1' => '#ffc845', 'a2' => '#46842a', 'light' => '#8f1509', 'dark' => '#220604'],
+            'midnight' => ['name' => 'Midnight', 'bg' => '#0b1f45', 'ink' => '#f5f1e3', 'a1' => '#d9a638', 'a2' => '#3f8278', 'light' => '#050d22', 'dark' => '#050d22'],
+            'jade' => ['name' => 'Jade', 'bg' => '#58c19e', 'ink' => '#052e26', 'a1' => '#0a6651', 'a2' => '#ff7449', 'light' => '#1d9877', 'dark' => '#041f1a'],
+            'festival' => ['name' => 'Festival', 'bg' => '#4a93f0', 'ink' => '#04153c', 'a1' => '#c5202b', 'a2' => '#ffd743', 'light' => '#1f63d6', 'dark' => '#071232'],
+            'lilac' => ['name' => 'Lilac', 'bg' => '#b9abf0', 'ink' => '#1c1446', 'a1' => '#5a3fc0', 'a2' => '#ffa92b', 'light' => '#8f7be0', 'dark' => '#151030'],
+            'ink' => ['name' => 'Ink', 'bg' => '#e5e9ea', 'ink' => '#14181a', 'a1' => '#c1211a', 'a2' => '#41494d', 'light' => '#d3d8db', 'dark' => '#111517'],
+            'own' => ['name' => 'Your own colour', 'bg' => '#eef3f4', 'ink' => '#14283b', 'a1' => '#2f8490', 'a2' => '#8ccb4f', 'light' => '#6fb7bd', 'dark' => '#0b191e']
+        ];
+    }
+
+    public static function paletteSwatchesJson(): string
+    {
+        return (string)json_encode(self::paletteSwatches(), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+    }
+
+    public function onAdminTwigTemplatePaths($event)
+    {
+        $paths = $event['paths'];
+        $paths[] = __DIR__ . '/admin/templates';
+        $event['paths'] = $paths;
     }
 
     /** In-place upgrades from v1 have a saved config without a `look` key: keep them on Classic. */
@@ -158,6 +188,20 @@ class Rana extends Theme
             $palette = 'pond';
         }
 
+        $swatches = self::paletteSwatches();
+        $chrome = $palette === 'own'
+            ? Colours::chromeColors($colour)
+            : ['light' => $swatches[$palette]['light'] ?? '#6fb7bd', 'dark' => $swatches[$palette]['dark'] ?? '#082026'];
+
+        $scene = (string)$this->config->get('theme.scene', 'pond');
+        if (!in_array($scene, ['pond', 'water', 'clean'], true)) {
+            $scene = 'pond';
+        }
+        $font = (string)$this->config->get('theme.font', 'friendly');
+        if (!in_array($font, ['friendly', 'editorial', 'clean'], true)) {
+            $font = 'friendly';
+        }
+
         $this->grav['twig']->twig_vars['rana'] = [
             'root' => $start,
             'mini' => $mini,
@@ -168,6 +212,9 @@ class Rana extends Theme
             'timezone' => date_default_timezone_get(),
             'name' => $mini ? $mini->title() : $this->name(),
             'palette' => $palette,
+            'scene' => $scene,
+            'font' => $font,
+            'chrome' => $chrome,
             'colours' => $palette === 'own' ? Colours::css($colour) : '',
             'menu' => $this->nearest($chain, 'menu_position') ?: ($this->config->get('theme.desktop_mode') || ($page->template() !== 'shop' && !$this->isSmall($start)) ? 'side' : 'top'),
             'contact' => (array)($this->nearest($chain, 'contact') ?: ($home ? $this->setting($home, 'contact') : [])),

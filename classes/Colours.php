@@ -64,6 +64,17 @@ final class Colours
         return $css;
     }
 
+    /** Light and dark #rrggbb surface colors for mobile browser chrome */
+    public static function chromeColors(string $colour): array
+    {
+        [, $chroma, $hue] = self::toOklch($colour);
+        $c = static function (float $most) use ($chroma): float { return min($most, $chroma * $most / 0.13); };
+        return [
+            'light' => self::toHex(0.74, $c(0.12), $hue),
+            'dark' => self::toHex(0.18, $c(0.06), $hue)
+        ];
+    }
+
     /** @return float[] lightness 0 to 1, chroma, hue in degrees */
     public static function toOklch(string $colour): array
     {

@@ -1,16 +1,38 @@
-# Rana
+# Rana Theme
 
-Write a page, get a website. Every title grows its own pond.
+**Rana** is a flexible [Grav](https://getgrav.org/) theme for small businesses, portfolios, guides, and blogs. Every page title generates its own lily-pad header, or switch to Calm water or a Clean canvas for a quiet editorial layout. Existing Rana 1 sites stay on Classic automatically when upgraded.
 
-[![Rana](.github/start.jpg)](https://demo.matthiasdanzinger.at/rana)
+Demo: [demo.matthiasdanzinger.at/rana](https://demo.matthiasdanzinger.at/rana)
 
-<a href="https://demo.matthiasdanzinger.at/rana/juice"><img src=".github/juice.jpg" width="24%" alt="Rosh, juice bar"></a>
-<a href="https://demo.matthiasdanzinger.at/rana/noodles"><img src=".github/noodles.jpg" width="24%" alt="Laghman House, noodles"></a>
-<a href="https://demo.matthiasdanzinger.at/rana/watches"><img src=".github/watches.jpg" width="24%" alt="Harbour & Hand, watches"></a>
-<a href="https://demo.matthiasdanzinger.at/rana/guide"><img src=".github/guide.jpg" width="24%" alt="The Frog Guide"></a>
+## Features
 
-```
+- Generative lily-pad headers with three scene modes: **Pond with frog**, **Calm water**, and **Clean canvas**.
+- Nine built-in palettes plus **Your own colour** (OKLCH-derived readable tones), with automatic light/dark mode and matching mobile browser chrome.
+- Three typography presets (**Friendly rounded**, **Editorial serif**, **Clean sans**).
+- One-page **Shop window** template with products, prices, timeline, gallery, opening hours, and mobile call/WhatsApp bar.
+- Start pages built directly from headings and lists, plus one-click starter pages inside Admin.
+- Compatible with Grav 1.7 and Grav 2.0.
+
+## Installation
+
+### GPM Installation (Preferred)
+
+```bash
 bin/gpm install rana
 ```
 
-[Demo](https://demo.matthiasdanzinger.at/rana) · [MIT](LICENSE)
+### Manual Installation
+
+Download the latest release ZIP, extract it to `user/themes/rana`, and set `theme: rana` in `user/config/system.yaml`.
+
+## Updating
+
+```bash
+bin/gpm update rana
+```
+
+Put custom CSS overrides in `user/themes/rana/css/custom.css` so updates never overwrite them.
+
+## Configuration
+
+Open **Themes → Rana** in Grav Admin to choose your palette (visual swatch cards), header scene, typography, light/dark preference, menu layout, or add a ready-made starter page.

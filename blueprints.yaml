@@ -1,7 +1,7 @@
 name: Rana
 slug: rana
 type: theme
-version: 2.2.1
+version: 2.3.0
 description: Write a page, get a website. Every title grows its own pond.
 icon: rebel
 author:
@@ -37,9 +37,11 @@ form:
           accept:
             - image/*
         palette:
-          type: select
+          type: rana-palette
           label: Colours
           default: pond
+          data-swatches@: '\Grav\Theme\Rana::paletteSwatches'
+          data-content@: '\Grav\Theme\Rana::paletteSwatchesJson'
           options:
             pond: Pond
             mango: Mango
@@ -51,6 +53,23 @@ form:
             lilac: Lilac
             ink: Ink
             own: Your own colour
+        scene:
+          type: select
+          label: Header scene
+          default: pond
+          help: Switch between the illustrated frog pond, calm water without the frog, or a clean typographic header.
+          options:
+            pond: Pond with frog
+            water: Calm water
+            clean: Clean canvas
+        font:
+          type: select
+          label: Typography
+          default: friendly
+          options:
+            friendly: Friendly rounded
+            editorial: Editorial serif
+            clean: Clean sans
         own_color:
           type: colorpicker
           label: Your own colour

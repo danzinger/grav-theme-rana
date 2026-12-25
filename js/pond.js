@@ -44,6 +44,7 @@
 
     var dot = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
     function clear(rgb, alpha) { return 'rgba(' + rgb.join(',') + ',' + alpha + ')'; }
+    function toHex(rgb) { return '#' + rgb.map(function (v) { return ('0' + Math.round(v).toString(16)).slice(-2); }).join(''); }
 
     function Pond(element) {
         this.element = element;
@@ -90,7 +91,7 @@
         });
         if (this.element.classList.contains('pond-head')) {
             var bar = document.querySelector('meta[name="theme-color"]');
-            if (bar) bar.content = this.colors['water-1'];
+            if (bar) bar.content = toHex(this.colors['water-1-rgb']);
         }
     };
 
@@ -500,7 +501,7 @@
         c.drawImage(this.leaves, 0, 0);
         c.setTransform(this.ratio, 0, 0, this.ratio, 0, 0);
 
-        if (!this.frog) return;
+        if (!this.frog || document.documentElement.dataset.scene === 'water') return;
         var f = this.frog, high = 0, stretch = 0, x = f.x, y = f.y;
         if (f.jump) {
             var t = Math.max(0, Math.min(1, (now - f.jump.start) / f.jump.time));

@@ -7,8 +7,17 @@
 
     // Light or dark. Without a choice the page follows the setting of the device
     var meta = document.querySelector('meta[name="color-scheme"]');
+    var themeMeta = document.querySelector('meta[name="theme-color"]');
     var button = document.querySelector('.scheme-switch');
     var device = window.matchMedia('(prefers-color-scheme: dark)');
+    function syncChrome() {
+        if (!meta || !themeMeta || !window.ranaChrome) return;
+        var isDark = meta.content === 'dark' || (meta.content !== 'light' && device.matches);
+        themeMeta.content = isDark ? window.ranaChrome.dark : window.ranaChrome.light;
+    }
+    syncChrome();
+    document.addEventListener('theme:colors', syncChrome);
+    device.addEventListener('change', syncChrome);
     if (meta && button) {
         button.addEventListener('click', function () {
             var start = button.getAttribute('data-default');
@@ -184,10 +193,10 @@
                 return { x: b.left - box.left + b.width / 2, y: b.top - box.top + b.height / 2 };
             });
             if (!points.length) return;
-            var svg = stream.querySelector('svg.stream-water'), wide = narrow ? 14 : 150, d = '';
+            var svg = stream.querySelector('svg.stream-water'), wide = narrow ? 8 : 34, d = '';
             svg.setAttribute('width', box.width);
             svg.setAttribute('height', box.height);
-            var line = [{ x: points[0].x, y: narrow ? -20 : -50 }].concat(points, [{ x: points[points.length - 1].x, y: box.height + (narrow ? -30 : 20) }]);
+            var line = [{ x: points[0].x, y: 0 }].concat(points, [{ x: points[points.length - 1].x, y: box.height }]);
             line.forEach(function (p, i) {
                 if (!i) { d = 'M' + p.x + ' ' + p.y; return; }
                 var o = line[i - 1], h = p.y - o.y, s = i === 1 || i === line.length - 1 ? 0 : (i % 2 ? 1 : -1) * wide;

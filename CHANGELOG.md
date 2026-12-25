@@ -1,9 +1,22 @@
+# v2.3.0
+##  12/25/2026
+
+1. [](#new)
+    * Added Header scene control (Pond with frog, Calm water without the frog, or Clean canvas) and Typography preset (Friendly rounded, Editorial serif, Clean sans).
+    * Added visual color-swatch palette cards in both Grav 1.7 and Grav 2 Admin theme settings.
+1. [](#improved)
+    * Accurate server-rendered and live-synced mobile browser theme colors (including custom colors), safe-area padding, and native accent colors.
+    * Standard Grav theme README and refreshed 1:1 screenshots.
+1. [](#bugfix)
+    * Constrained the journey stream width and curve cleanly inside the center lane so it no longer overlaps stop photos, text, or code blocks on desktop, tablet, or phone.
+    * Removed unused Gulp, SCSS, source maps, duplicate unminified CSS, and hidden stream-frog canvas elements while keeping Classic CSS intact for v1 upgrades.
+
 # v2.2.1
 ##  12/24/2026
 
 1. [](#improved)
     * Nested and larger non-shop sites now dock the side menu automatically on desktop screens.
-    * Calmer pond: removed tadpoles, fireflies, the unprompted load jump, and the second scroll-chasing frog; the pond frog now jumps only when clicked/tapped and rests at zero idle CPU.
+    * Calmer pond: removed tadpoles, fireflies, the automatic load jump, and the second scroll-chasing frog; the pond frog now jumps only when clicked/tapped and rests at zero idle CPU.
 1. [](#bugfix)
     * Preserve the Classic layout automatically when upgrading an existing v1 config file that has no `look` key.
     * Fix double-escaped Google Maps Directions URLs (`https&#x3A;...` 404 bug) on shop pages and the mobile contact bar.
