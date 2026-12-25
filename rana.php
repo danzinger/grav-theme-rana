@@ -203,7 +203,7 @@ class Rana extends Theme
         }
 
         $this->grav['twig']->twig_vars['rana'] = [
-            'version' => '2.3.1',
+            'version' => '2.3.2',
             'root' => $start,
             'mini' => $mini,
             'home' => $home,

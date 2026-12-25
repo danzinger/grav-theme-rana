@@ -1,7 +1,7 @@
 name: Rana
 slug: rana
 type: theme
-version: 2.3.1
+version: 2.3.2
 description: Write a page, get a website. Every title grows its own pond.
 icon: rebel
 author:
@@ -117,7 +117,6 @@ form:
             pottery: Pottery
             journey: Travel
             dance: Dance school
-            pond-lab: Maths worksheets
             guide: Guide with chapters
         add_page_start:
           type: toggle

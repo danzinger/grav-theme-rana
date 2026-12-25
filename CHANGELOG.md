@@ -1,3 +1,10 @@
+# v2.3.2
+##  12/26/2026
+
+1. [](#improved)
+    * Removed the Pond lab maths worksheets from the bundled demo pages and the "Add a finished page" selector; existing user pages are left untouched on upgrade.
+    * Added native MathML styling in Pond CSS for consistent rendering in light and dark mode.
+
 # v2.3.1
 ##  12/25/2026
 

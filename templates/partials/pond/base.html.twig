@@ -26,8 +26,8 @@
         {% do assets.addJs('theme://js/shore.js', {group: 'bottom'}) %}
     {% endblock %}
     {{ assets.css()|raw }}
-    <link href="{{ url('theme://css/pond.css') }}?v={{ rana.version|default('2.3.1') }}" type="text/css" rel="stylesheet">
-    {% if url('theme://css/custom.css') %}<link href="{{ url('theme://css/custom.css') }}?v={{ rana.version|default('2.3.1') }}" type="text/css" rel="stylesheet">{% endif %}
+    <link href="{{ url('theme://css/pond.css') }}?v={{ rana.version|default('2.3.2') }}" type="text/css" rel="stylesheet">
+    {% if url('theme://css/custom.css') %}<link href="{{ url('theme://css/custom.css') }}?v={{ rana.version|default('2.3.2') }}" type="text/css" rel="stylesheet">{% endif %}
     {{ assets.js()|raw }}
     <style>
         {% if rana.colours %}[data-palette="own"]{{ '{' }}{{ rana.colours|raw }}{{ '}' }}{% endif %}

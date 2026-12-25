@@ -7,7 +7,7 @@ tiles: false
 
 # Rana
 
-It rained twelve millimetres. The pond rose twenty-four. Where did the extra water come from?
+Seven local places, a field guide to five frogs, and a pond drawn from every title.
 
 ## Around the pond
 
@@ -26,9 +26,3 @@ It rained twelve millimetres. The pond rose twenty-four. Where did the extra wat
 Five neighbours from the pond, and how to keep them.
 
 [Meet the frogs](/guide)
-
-## The pond lab
-
-How much rain fits in a pond? Take a pencil and find out.
-
-[Open the pond lab](/pond-lab)

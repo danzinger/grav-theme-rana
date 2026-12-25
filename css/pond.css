@@ -182,6 +182,8 @@ table { width: 100%; border-collapse: collapse; line-height: 1.4; font-variant-n
 th, td { min-width: 7em; padding: .7rem 1.1rem .7rem 0; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); }
 th { font-weight: 600; border-bottom: 2px solid var(--ink); }
 [style*="text-align: right"], [style*="text-align:right"] { text-align: right; }
+math { font-size: 1.12em; font-family: "Cambria Math", "STIX Two Math", "Latin Modern Math", serif; color: inherit; }
+math[display="block"] { margin: 1.15rem 0; padding: .35rem 0; overflow-x: auto; overflow-y: hidden; max-width: 100%; }
 .content :is(img, video) { border-radius: 1.25rem; }
 .content p > img:only-child { display: block; margin-block: 1.65em; }
 .content iframe { max-width: 100%; }
