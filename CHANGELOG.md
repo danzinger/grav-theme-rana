@@ -1,3 +1,13 @@
+# v2.4.0
+##  12/26/2026
+
+1. [](#new)
+    * Added `menu_position` (`auto`, `top`, `side`) theme setting matching Vela so start pages, shops, and small sites default to a clean top bar while guides with chapters dock the side menu.
+    * Added a compact light/dark toggle button directly in the top bar for non-sidebar pages.
+1. [](#improved)
+    * Automatically hide the redundant desktop menu button when all top-bar links fit cleanly without submenus, falling back to the drawer whenever links would overflow.
+    * Unnumbered the standalone mini-site example folders in `_demo/pages/` and added `menu_position: top` to the starter home page.
+
 # v2.3.2
 ##  12/26/2026
 

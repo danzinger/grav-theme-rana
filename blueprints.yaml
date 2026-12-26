@@ -1,7 +1,7 @@
 name: Rana
 slug: rana
 type: theme
-version: 2.3.2
+version: 2.4.0
 description: Write a page, get a website. Every title grows its own pond.
 icon: rebel
 author:
@@ -83,6 +83,15 @@ form:
             auto: Like the visitor's device
             light: Light
             dark: Dark
+        menu_position:
+          type: select
+          label: Menu
+          help: Automatic puts start pages, shops and small sites at the top, and guides with chapters at the side.
+          default: auto
+          options:
+            auto: Automatic
+            top: At the top
+            side: At the side
         footer_text:
           type: text
           label: Text at the bottom

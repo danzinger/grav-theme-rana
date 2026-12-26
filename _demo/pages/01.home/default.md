@@ -1,6 +1,7 @@
 ---
 title: Rana
 menu: Start
+menu_position: top
 frog: tree
 tiles: false
 ---

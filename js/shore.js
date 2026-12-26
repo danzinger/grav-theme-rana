@@ -8,28 +8,39 @@
     // Light or dark. Without a choice the page follows the setting of the device
     var meta = document.querySelector('meta[name="color-scheme"]');
     var themeMeta = document.querySelector('meta[name="theme-color"]');
-    var button = document.querySelector('.scheme-switch');
+    var switches = all('.scheme-switch');
     var device = window.matchMedia('(prefers-color-scheme: dark)');
     function syncChrome() {
-        if (!meta || !themeMeta || !window.ranaChrome) return;
+        if (!meta) return;
         var isDark = meta.content === 'dark' || (meta.content !== 'light' && device.matches);
-        themeMeta.content = isDark ? window.ranaChrome.dark : window.ranaChrome.light;
+        if (themeMeta && window.ranaChrome) {
+            themeMeta.content = isDark ? window.ranaChrome.dark : window.ranaChrome.light;
+        }
+        switches.forEach(function (btn) {
+            var label = btn.querySelector(isDark ? '.to-light' : '.to-dark');
+            if (btn.classList.contains('round-button') && label && label.textContent.trim()) {
+                btn.setAttribute('aria-label', label.textContent.trim());
+            }
+            btn.setAttribute('aria-pressed', String(isDark));
+        });
     }
     syncChrome();
     document.addEventListener('theme:colors', syncChrome);
     device.addEventListener('change', syncChrome);
-    if (meta && button) {
-        button.addEventListener('click', function () {
-            var start = button.getAttribute('data-default');
-            var now = meta.content === 'light' || meta.content === 'dark' ? meta.content : device.matches ? 'dark' : 'light';
-            var next = now === 'dark' ? 'light' : 'dark';
-            var usual = start === 'light dark' ? (device.matches ? 'dark' : 'light') : start;
-            meta.content = next === usual ? start : next;
-            try {
-                if (next === usual) localStorage.removeItem('rana-scheme');
-                else localStorage.setItem('rana-scheme', next);
-            } catch (e) { /* storage is blocked: the choice lasts for this page */ }
-            document.dispatchEvent(new Event('theme:colors'));
+    if (meta && switches.length) {
+        switches.forEach(function (button) {
+            button.addEventListener('click', function () {
+                var start = button.getAttribute('data-default');
+                var now = meta.content === 'light' || meta.content === 'dark' ? meta.content : device.matches ? 'dark' : 'light';
+                var next = now === 'dark' ? 'light' : 'dark';
+                var usual = start === 'light dark' ? (device.matches ? 'dark' : 'light') : start;
+                meta.content = next === usual ? start : next;
+                try {
+                    if (next === usual) localStorage.removeItem('rana-scheme');
+                    else localStorage.setItem('rana-scheme', next);
+                } catch (e) { /* storage is blocked: the choice lasts for this page */ }
+                document.dispatchEvent(new Event('theme:colors'));
+            });
         });
     }
 
@@ -63,12 +74,17 @@
         });
     }
 
-    // Long menu labels can still be read in full in the drawer.
-    const barLinks = document.querySelector('.bar-links');
-    if (barLinks) {
-        new ResizeObserver(() => {
-            barLinks.style.visibility = barLinks.scrollWidth > barLinks.clientWidth ? 'hidden' : '';
-        }).observe(barLinks);
+    // Long menu labels fall back cleanly to the drawer button without clipping.
+    const bar = document.querySelector('.bar');
+    const barLinks = bar?.querySelector('.bar-links');
+    if (bar && barLinks) {
+        const checkLinks = () => {
+            bar.classList.remove('has-overflow');
+            const over = barLinks.clientWidth > 0 && barLinks.scrollWidth > barLinks.clientWidth + 1;
+            bar.classList.toggle('has-overflow', over);
+        };
+        new ResizeObserver(checkLinks).observe(bar);
+        if (document.fonts) document.fonts.ready.then(checkLinks);
     }
 
     // A Grav form can have a label but no field ID. Leave explicit

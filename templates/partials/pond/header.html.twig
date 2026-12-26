@@ -7,7 +7,7 @@
 {% set with_photo = photo or start.photo %}
 <header class="pond pond-head{{ rana.is_home ? ' is-home' }}{{ start ? ' is-start' }}{{ with_photo ? ' has-photo' }}" data-pond="{{ title|striptags|e('html_attr') }}"{% if start and not with_photo %} data-big{% endif %}{% if page.header.frog %} data-frog="{{ page.header.frog|e('html_attr') }}"{% endif %}{% if by_name %} data-site-art="data-pond"{% endif %}>
     <canvas aria-hidden="true"></canvas>
-    <div class="bar">
+    <div class="bar{{ not side and not rana.has_nested ? ' has-all-links' }}">
         <a class="brand" href="{{ rana.home.url ?: base_url ?: '/' }}">
             {% include 'partials/pond/frog.html.twig' %}
             <span class="brand-name{{ rana.crumbs ? ' with-crumbs' }}" data-site-name>{{ rana.name }}</span>
@@ -36,6 +36,12 @@
         </ul>
         {% endif %}
         <div class="bar-buttons">
+            {% if not side %}
+            <button type="button" class="round-button scheme-switch" data-default="{{ scheme }}" aria-label="{{ 'THEME_RANA.DARK'|t }}">
+                <span class="to-light">{% include 'partials/pond/icon.html.twig' with {icon: 'sun'} %}<span class="sr">{{ 'THEME_RANA.LIGHT'|t }}</span></span>
+                <span class="to-dark">{% include 'partials/pond/icon.html.twig' with {icon: 'moon'} %}<span class="sr">{{ 'THEME_RANA.DARK'|t }}</span></span>
+            </button>
+            {% endif %}
             {% if config.plugins.tntsearch.enabled and not rana.mini %}
             <a class="round-button" href="{{ base_url }}{{ config.plugins.tntsearch.search_route }}" aria-label="{{ 'THEME_RANA.SEARCH'|t }}">{% include 'partials/pond/icon.html.twig' with {icon: 'search'} %}</a>
             {% endif %}

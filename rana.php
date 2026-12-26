@@ -202,13 +202,21 @@ class Rana extends Theme
             $font = 'friendly';
         }
 
+        $isStart = $this->config->get('theme.start_page', true) && $isHome && !$mini && $page->template() === 'default';
+        $menu = (string)($this->nearest($chain, 'menu_position') ?: $this->config->get('theme.menu_position', 'auto'));
+        if (!in_array($menu, ['top', 'side'], true)) {
+            $menu = $this->config->get('theme.desktop_mode')
+                ? 'side'
+                : (($page->template() === 'shop' || $isStart || $this->isSmall($start)) ? 'top' : 'side');
+        }
+
         $this->grav['twig']->twig_vars['rana'] = [
-            'version' => '2.3.2',
+            'version' => '2.4.0',
             'root' => $start,
             'mini' => $mini,
             'home' => $home,
             'is_home' => $isHome,
-            'is_start' => $this->config->get('theme.start_page', true) && $isHome && !$mini && $page->template() === 'default',
+            'is_start' => $isStart,
             'tiles' => $tiles,
             'timezone' => date_default_timezone_get(),
             'name' => $mini ? $mini->title() : $this->name(),
@@ -217,7 +225,8 @@ class Rana extends Theme
             'font' => $font,
             'chrome' => $chrome,
             'colours' => $palette === 'own' ? Colours::css($colour) : '',
-            'menu' => $this->nearest($chain, 'menu_position') ?: ($this->config->get('theme.desktop_mode') || ($page->template() !== 'shop' && !$this->isSmall($start)) ? 'side' : 'top'),
+            'menu' => $menu,
+            'has_nested' => $this->hasNested($start),
             'contact' => (array)($this->nearest($chain, 'contact') ?: ($home ? $this->setting($home, 'contact') : [])),
             'crumbs' => $crumbs,
             'previous' => $previous,
@@ -268,6 +277,21 @@ class Rana extends Theme
         }
 
         return $pages->count() < 7;
+    }
+
+    private function hasNested($root): bool
+    {
+        $pages = $root->children()->visible();
+        if ($pages->count() >= 7) {
+            return true;
+        }
+        foreach ($pages as $page) {
+            if (!$this->setting($page, 'mini_site') && $page->children()->visible()->count()) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /**
