@@ -1,3 +1,10 @@
+# v2.4.1
+##  12/27/2026
+
+1. [](#bugfix)
+    * A new site showed the Classic look as soon as a colour or any other setting was saved in Grav 2, or with a short settings file. It keeps the Pond look now. Sites on Classic stay on Classic.
+    * The login can be read in the dark.
+
 # v2.4.0
 ##  12/26/2026
 

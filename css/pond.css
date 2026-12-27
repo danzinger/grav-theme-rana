@@ -208,6 +208,10 @@ math[display="block"] { margin: 1.15rem 0; padding: .35rem 0; overflow-x: auto; 
     font-weight: 600;
     cursor: pointer;
 }
+/* The login plugin draws a white box, in the dark too */
+.content #grav-login { margin-block: 1rem 2rem; padding: 1.25rem clamp(1.25rem, 6vw, 3rem) 2rem; border: 1px solid var(--quiet); border-radius: 1.25rem; background: none; }
+.content #grav-login .form-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: .6rem; }
+.content #grav-login .rememberme { margin-right: auto; }
 figure { margin: 2.25rem 0; }
 figure img { display: block; width: 100%; }
 figcaption { margin-top: .7rem; font-size: 1rem; line-height: 1.45; color: var(--quiet); }
