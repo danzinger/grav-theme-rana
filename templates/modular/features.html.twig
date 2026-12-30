@@ -1,0 +1,25 @@
+{% set items = page.header.features|default([]) %}
+{% if config.theme.look != 'classic' %}
+    {% set words = rana_module(content) %}
+    <div class="part-head"{% if not (words.title or words.text) %} hidden{% endif %}><h2>{{ words.title|raw }}</h2>{% if words.line %}<p>{{ words.line|raw }}</p>{% endif %}{{ words.text|raw }}</div>
+    <ul class="goods cards{{ page.header.class == 'small' ? ' is-small' }}">
+        {% for item in items %}
+        <li>
+            <span class="pad-shape"><span class="pond" data-mini data-pond="{{ item.header|striptags|e('html_attr') }}"><canvas aria-hidden="true"></canvas></span></span>
+            <h3>{% if item.url %}<a href="{{ url(item.url) ?: item.url }}">{{ item.header }}</a>{% else %}{{ item.header }}{% endif %}</h3>
+            {% if item.text %}<div class="good-text"><p>{{ item.text }}</p></div>{% endif %}
+        </li>
+        {% endfor %}
+    </ul>
+{% else %}
+    {{ content|raw }}
+    <ul class="module-list{{ page.header.class == 'small' ? ' is-small' }}">
+        {% for item in items %}
+        <li>
+            <i class="fas {{ item.icon|default('')|replace({'fa-': ''})|trim ? 'fa-' ~ item.icon|replace({'fa-': ''}) }}" aria-hidden="true"></i>
+            <h3>{% if item.url %}<a href="{{ url(item.url) ?: item.url }}">{{ item.header }}</a>{% else %}{{ item.header }}{% endif %}</h3>
+            {% if item.text %}<p>{{ item.text }}</p>{% endif %}
+        </li>
+        {% endfor %}
+    </ul>
+{% endif %}

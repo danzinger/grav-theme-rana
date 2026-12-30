@@ -1,0 +1,38 @@
+title: Features
+'@extends':
+  type: default
+  context: blueprints://pages
+
+form:
+  fields:
+    tabs:
+      fields:
+        features:
+          type: tab
+          title: Features
+          fields:
+            header.class:
+              type: select
+              label: Size
+              default: standard
+              options:
+                standard: Standard
+                small: Small
+            header.features:
+              name: features
+              type: list
+              label: Features
+              btnLabel: Add one
+              fields:
+                .header:
+                  type: text
+                  label: Heading
+                .text:
+                  type: text
+                  label: Text
+                .url:
+                  type: text
+                  label: Link
+                .icon:
+                  type: text
+                  label: Icon (Classic)

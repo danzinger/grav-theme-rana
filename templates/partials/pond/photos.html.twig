@@ -1,0 +1,26 @@
+<ul class="photos">
+    {% for item in items %}
+    {% set photo = item.image ? media[item.image] : null %}
+    {% set text = item.text ?: item.title|default('') %}
+    {% if photo %}
+    <li>
+        <a style="aspect-ratio: {{ photo.get('width')|default(4) }} / {{ photo.get('height')|default(3) }}"
+           href="{{ photo.cropResize(1600, 1600).quality(84).url }}"
+           {% if not text %}aria-label="{{ 'THEME_RANA.GALLERY'|t }} {{ loop.index }}"{% endif %}>
+            {{ photo.cropResize(1000, 1000).quality(80).loading('lazy').html('', text, '')|raw }}
+        </a>
+    </li>
+    {% endif %}
+    {% endfor %}
+</ul>
+<dialog class="big-photo" aria-label="{{ title ?: 'THEME_RANA.GALLERY'|t }}">
+    <button type="button" class="round-button close-photo" aria-label="{{ 'THEME_RANA.CLOSE'|t }}">
+        {% include 'partials/pond/icon.html.twig' with {icon: 'close'} %}
+    </button>
+    <img alt="">
+    <div class="photo-controls">
+        <button type="button" class="round-button" data-step="-1" aria-label="{{ 'THEME_RANA.PREVIOUS'|t }}">←</button>
+        <p aria-live="polite"></p>
+        <button type="button" class="round-button" data-step="1" aria-label="{{ 'THEME_RANA.NEXT'|t }}">→</button>
+    </div>
+</dialog>

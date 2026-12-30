@@ -1,0 +1,27 @@
+title: Gallery
+'@extends':
+  type: default
+  context: blueprints://pages
+
+form:
+  fields:
+    tabs:
+      fields:
+        gallery:
+          type: tab
+          title: Photos
+          fields:
+            header.gallery.items:
+              name: gallery.items
+              type: list
+              label: Photos
+              btnLabel: Add a photo
+              fields:
+                .image:
+                  type: filepicker
+                  label: Photo
+                  folder: 'self@'
+                  preview_images: true
+                .title:
+                  type: text
+                  label: What is on the photo

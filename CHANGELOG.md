@@ -1,3 +1,18 @@
+# v2.5.0
+##  12/31/2026
+
+1. [](#new)
+    * "Your own colour" colours the Classic look too: bar, breadcrumbs, menu, buttons and links. No SCSS needed (#13).
+    * The modules `hero`, `features` and `gallery` for modular pages, with the field names of Quark. An existing modular page works as it is (#12).
+    * The header scene can be chosen for a single page.
+    * Pictures in the text load when somebody gets near them, and room is kept for them, so the text does not jump.
+1. [](#improved)
+    * "Your own colour" is right below the palettes and its card shows the colour at once.
+    * On a clean canvas the menu no longer lies on the photo.
+    * A theme update no longer needs a cleared browser cache.
+1. [](#bugfix)
+    * The plugin "Mermaid Diagrams" reported an error in the Pond look, because it needs jQuery.
+
 # v2.4.1
 ##  12/27/2026
 

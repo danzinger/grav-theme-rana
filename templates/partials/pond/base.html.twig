@@ -2,6 +2,19 @@
 {% set shop = page.template == 'shop' %}
 {# The text of the start page, set as a website (classes/Start.php) #}
 {% set start = rana.is_start ? rana_start(page) : null %}
+{# The first module "hero" of a modular page is the top of the page #}
+{% set modules = page.template == 'modular' ? page.collection() : [] %}
+{% set wide = false %}{% set hero = null %}
+{% for module in modules %}
+    {% if module.template|replace({'modular/': ''}) in ['hero', 'features', 'gallery'] %}{% set wide = true %}{% endif %}
+    {% if module.template == 'modular/hero' and not hero %}
+        {% set hero = module %}
+        {% set words = rana_module(module.content) %}
+        {% set start = {title: words.title, text: words.line, more: words.text, sections: [],
+            photo: {medium: module.header.hero_image ? module.media[module.header.hero_image] : module.media.images|first, alt: words.title|striptags}} %}
+        {% if not start.photo.medium %}{% set start = start|merge({photo: null}) %}{% endif %}
+    {% endif %}
+{% endfor %}
 {% set title = headline ?: (rana.is_home and page.title|lower == 'home' ? rana.name : page.title) %}
 {% set side = rana.menu == 'side' and not shop %}
 <!DOCTYPE html>
@@ -22,12 +35,14 @@
     <link rel="preload" href="{{ url('theme://fonts/rubik-normal-latin.woff2') }}" as="font" type="font/woff2" crossorigin>
     {% block stylesheets %}{% endblock %}
     {% block javascripts %}
+        {# This plugin starts with jQuery #}
+        {% if config.plugins['mermaid-diagrams'].enabled %}{% do assets.addJs('jquery', 100) %}{% endif %}
         {% if rana.scene != 'clean' %}{% do assets.addJs('theme://js/pond.js', {group: 'bottom'}) %}{% endif %}
         {% do assets.addJs('theme://js/shore.js', {group: 'bottom'}) %}
     {% endblock %}
     {{ assets.css()|raw }}
-    <link href="{{ url('theme://css/pond.css') }}?v={{ rana.version|default('2.4.1') }}" type="text/css" rel="stylesheet">
-    {% if url('theme://css/custom.css') %}<link href="{{ url('theme://css/custom.css') }}?v={{ rana.version|default('2.4.1') }}" type="text/css" rel="stylesheet">{% endif %}
+    <link href="{{ url('theme://css/pond.css') }}?v={{ rana.version }}" type="text/css" rel="stylesheet">
+    {% if url('theme://css/custom.css') %}<link href="{{ url('theme://css/custom.css') }}?v={{ rana.version }}" type="text/css" rel="stylesheet">{% endif %}
     {{ assets.js()|raw }}
     <style>
         {% if rana.colours %}[data-palette="own"]{{ '{' }}{{ rana.colours|raw }}{{ '}' }}{% endif %}
@@ -43,7 +58,7 @@
     </style>
 {% endblock %}
 </head>
-<body class="rana{{ shop ? ' shop-front' : (start ? ' start-front' : ' reading') }}{{ side ? ' side-menu' }}{{ rana.is_home ? ' is-home' }}{{ phone or whatsapp or map ? ' has-phone-bar' }}">
+<body class="rana{{ shop ? ' shop-front' : (start or wide ? ' start-front' : ' reading') }}{{ side ? ' side-menu' }}{{ rana.is_home ? ' is-home' }}{{ phone or whatsapp or map ? ' has-phone-bar' }}">
     <a class="skip" href="#main">{{ 'THEME_RANA.SKIP'|t }}</a>
     {% block menu %}
     <div class="main-nav slideout-menu" id="menu" popover>{% include 'partials/pond/menu.html.twig' %}</div>
@@ -51,7 +66,7 @@
     {% block panel %}
     <div class="panel slideout-panel" id="panel">
         {% block navbartop %}{% include 'partials/pond/header.html.twig' %}{% endblock %}
-        <main id="main" class="{{ shop or start ? 'shop' : 'content' }}{{ start ? ' start' }}">{% block content %}{% endblock %}</main>
+        <main id="main" class="{{ shop or start or wide ? 'shop' : 'content' }}{{ start or wide ? ' start' }}">{% block content %}{% endblock %}</main>
         {% block footer %}{% include 'partials/pond/footer.html.twig' %}{% endblock %}
     </div>
     {% endblock %}

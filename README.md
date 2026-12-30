@@ -11,6 +11,7 @@ Demo: [demo.matthiasdanzinger.at/rana](https://demo.matthiasdanzinger.at/rana)
 - Three typography presets (**Friendly rounded**, **Editorial serif**, **Clean sans**).
 - One-page **Shop window** template with products, prices, timeline, gallery, opening hours, and mobile call/WhatsApp bar.
 - Start pages built directly from headings and lists, plus one-click starter pages inside Admin.
+- Modular pages with the modules `hero`, `features`, `gallery` and `text` of Quark.
 - Compatible with Grav 1.7 and Grav 2.0.
 
 ## Installation
@@ -36,3 +37,5 @@ Put custom CSS overrides in `user/themes/rana/css/custom.css` so updates never o
 ## Configuration
 
 Open **Themes → Rana** in Grav Admin to choose your palette (visual swatch cards), header scene, typography, light/dark preference, menu layout, or add a ready-made starter page.
+
+**Your own colour**, right below the palettes, colours the whole site. In Classic too.

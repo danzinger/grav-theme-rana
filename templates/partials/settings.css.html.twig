@@ -1,4 +1,5 @@
 <style>
+    {% if rana.colours %}:root { {{ rana.colours|raw }} }{% endif %}
     {% if logo %}
         .breadcrumbs-wrapper .own-logo { max-width: min(7rem, 24vw); max-height: 75%; }
     {% endif %}
@@ -28,7 +29,7 @@
             .slideout-menu {
                 display: block;;
                 z-index: 2; 
-                border-left: 1px solid #467a91;  
+                border-left: 1px solid var(--main,#467a91);  
                 overflow: auto;
             }
             .navbar-button-li.menu-button{

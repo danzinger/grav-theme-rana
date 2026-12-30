@@ -81,31 +81,7 @@
 {% if h.gallery.items %}
 <section class="part gallery" id="gallery">
     <div class="part-head"><h2>{{ h.gallery.title ?: 'THEME_RANA.GALLERY'|t }}</h2></div>
-    <ul class="photos">
-        {% for item in h.gallery.items %}
-        {% set photo = item.image ? page.media[item.image] : null %}
-        {% if photo %}
-        <li>
-            <a style="aspect-ratio: {{ photo.get('width')|default(4) }} / {{ photo.get('height')|default(3) }}"
-               href="{{ photo.cropResize(1600, 1600).quality(84).url }}"
-               {% if not item.text %}aria-label="{{ 'THEME_RANA.GALLERY'|t }} {{ loop.index }}"{% endif %}>
-                {{ photo.cropResize(1000, 1000).quality(80).loading('lazy').html('', item.text|default(''), '')|raw }}
-            </a>
-        </li>
-        {% endif %}
-        {% endfor %}
-    </ul>
-    <dialog class="big-photo" aria-label="{{ h.gallery.title ?: 'THEME_RANA.GALLERY'|t }}">
-        <button type="button" class="round-button close-photo" aria-label="{{ 'THEME_RANA.CLOSE'|t }}">
-            {% include 'partials/pond/icon.html.twig' with {icon: 'close'} %}
-        </button>
-        <img alt="">
-        <div class="photo-controls">
-            <button type="button" class="round-button" data-step="-1" aria-label="{{ 'THEME_RANA.PREVIOUS'|t }}">←</button>
-            <p aria-live="polite"></p>
-            <button type="button" class="round-button" data-step="1" aria-label="{{ 'THEME_RANA.NEXT'|t }}">→</button>
-        </div>
-    </dialog>
+    {% include 'partials/pond/photos.html.twig' with {items: h.gallery.items, title: h.gallery.title, media: page.media} %}
 </section>
 {% endif %}
 

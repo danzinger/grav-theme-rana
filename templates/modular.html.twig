@@ -1,10 +1,29 @@
 {% extends 'partials/base.html.twig' %}
 
 {% block content %}{% if config.theme.look != 'classic' %}
-    {{ page.content|raw }}
-    {% for module in page.collection() %}{{ module.content|raw }}{% endfor %}
+    {% if page.content|trim %}{{ wide ? '<div class="part"><div class="content">' ~ page.content ~ '</div></div>' : page.content|raw }}{% endif %}
+    {% set turn = 0 %}
+    {% for module in modules %}
+        {% set kind = module.template|replace({'modular/': ''}) %}
+        {% set photo = module.media.images|first %}
+        {% if module == hero %}
+        {% elseif not wide %}{{ module.content|raw }}
+        {% elseif kind in ['text', 'hero'] and photo and photo.filename not in module.rawMarkdown %}
+        {% set words = rana_module(module.content) %}
+        {% set turn = turn + 1 %}
+        <section class="part split{{ module.header.image_align == 'left' or (not module.header.image_align and turn is even) ? ' is-turned' }}" id="{{ module.menu|hyphenize }}">
+            <div class="split-text">{% if words.title %}<h2>{{ words.title|raw }}</h2>{% endif %}<div class="content">{% if words.line %}<p class="big">{{ words.line|raw }}</p>{% endif %}{{ words.text|raw }}</div></div>
+            <span class="pad-shape">{{ (module.media[module.header.hero_image] ?: photo).cropZoom(1000, 1000).quality(82).loading('lazy').html('', '', '')|raw }}</span>
+        </section>
+        {% elseif kind == 'features' or kind == 'gallery' %}<section class="part {{ kind }}" id="{{ module.menu|hyphenize }}">{{ module.content|raw }}</section>
+        {% else %}<section class="part" id="{{ module.menu|hyphenize }}"><div class="content">{{ module.content|raw }}</div></section>
+        {% endif %}
+    {% endfor %}
+    {% if wide %}{% if rana.tiles %}<div class="part content start-tiles">{% include 'partials/pond/tiles.html.twig' %}</div>{% endif %}
+    {% else %}
     {% include 'partials/pond/tiles.html.twig' %}
     {% include 'partials/pond/neighbours.html.twig' %}
+    {% endif %}
 {% else %}
     <div class="content-header">
         <div class="main-content-header-bg">
@@ -20,6 +39,8 @@
         {{ page.content|raw }}&nbsp;
         {# &nbsp; solves strange hard to track bug #}
         {% for module in page.collection() %} 
+            {% set photo = module.template == 'modular/hero' ? (module.header.hero_image ? module.media[module.header.hero_image] : module.media.images|first) : null %}
+            {% if photo %}<img class="module-photo" src="{{ photo.cropZoom(1400, 600).url }}" alt="">{% endif %}
             {{ module.content|raw }} 
         {% endfor %}
     </div> 

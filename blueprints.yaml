@@ -1,7 +1,7 @@
 name: Rana
 slug: rana
 type: theme
-version: 2.4.1
+version: 2.5.0
 description: Write a page, get a website. Every title grows its own pond.
 icon: rebel
 author:
@@ -53,6 +53,11 @@ form:
             lilac: Lilac
             ink: Ink
             own: Your own colour
+        own_color:
+          type: colorpicker
+          label: Your own colour
+          default: '#2f8490'
+          help: Pick one colour and the whole site follows.
         scene:
           type: select
           label: Header scene
@@ -70,11 +75,6 @@ form:
             friendly: Friendly rounded
             editorial: Editorial serif
             clean: Clean sans
-        own_color:
-          type: colorpicker
-          label: Your own colour
-          default: '#2f8490'
-          help: Pick one colour and the whole site follows.
         scheme:
           type: select
           label: Light or dark

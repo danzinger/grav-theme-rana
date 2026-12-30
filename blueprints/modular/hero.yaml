@@ -1,0 +1,17 @@
+title: Hero
+'@extends':
+  type: default
+  context: blueprints://pages
+
+form:
+  fields:
+    tabs:
+      fields:
+        content:
+          fields:
+            header.hero_image:
+              type: filepicker
+              label: Big photo
+              help: Without a choice it is the first photo of this module.
+              folder: 'self@'
+              preview_images: true

@@ -31,3 +31,12 @@ form:
         lilac: Lilac
         ink: Ink
         own: Your own colour
+    header.scene:
+      type: select
+      label: Header of this page
+      default: ''
+      options:
+        '': Like the rest of the site
+        pond: Pond with frog
+        water: Calm water
+        clean: Clean canvas

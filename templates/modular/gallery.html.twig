@@ -1,0 +1,14 @@
+{% set items = page.header.gallery.items|default([]) %}
+{% if config.theme.look != 'classic' %}
+    {% set words = rana_module(content) %}
+    {% if words.title or words.text %}<div class="part-head"><h2>{{ words.title|raw }}</h2>{% if words.line %}<p>{{ words.line|raw }}</p>{% endif %}{{ words.text|raw }}</div>{% endif %}
+    {% include 'partials/pond/photos.html.twig' with {items: items, title: words.title|striptags, media: page.media} %}
+{% else %}
+    {{ content|raw }}
+    <ul class="module-list is-photos">
+        {% for item in items %}
+        {% set photo = page.media[item.image] %}
+        {% if photo %}<li><a href="{{ photo.url }}">{{ photo.cropZoom(600, 450).loading('lazy').html(item.title, item.title)|raw }}</a>{% if item.title %}<p>{{ item.title }}</p>{% endif %}</li>{% endif %}
+        {% endfor %}
+    </ul>
+{% endif %}

@@ -5,7 +5,7 @@
 {% if start and not page.header.header_text %}{% set text = start.text ? start.text|raw : (start.title ? '' : text) %}{% endif %}
 {% set by_name = rana.is_home and not start.title and title == rana.name %}
 {% set with_photo = photo or start.photo %}
-<header class="pond pond-head{{ rana.is_home ? ' is-home' }}{{ start ? ' is-start' }}{{ with_photo ? ' has-photo' }}" data-pond="{{ title|striptags|e('html_attr') }}"{% if start and not with_photo %} data-big{% endif %}{% if page.header.frog %} data-frog="{{ page.header.frog|e('html_attr') }}"{% endif %}{% if by_name %} data-site-art="data-pond"{% endif %}>
+<header class="pond pond-head{{ rana.is_home or hero ? ' is-home' }}{{ start ? ' is-start' }}{{ with_photo ? ' has-photo' }}" data-pond="{{ title|striptags|e('html_attr') }}"{% if start and not with_photo %} data-big{% endif %}{% if page.header.frog %} data-frog="{{ page.header.frog|e('html_attr') }}"{% endif %}{% if by_name %} data-site-art="data-pond"{% endif %}>
     <canvas aria-hidden="true"></canvas>
     <div class="bar{{ not side and not rana.has_nested ? ' has-all-links' }}">
         <a class="brand" href="{{ rana.home.url ?: base_url ?: '/' }}">
@@ -56,6 +56,7 @@
     <div class="head-text">
         <h1 class="{{ start and title|striptags|length > 40 ? 'is-very-long' : title|striptags|length > (start ? 14 : 22) ? 'is-long' : (title|striptags|length < 9 ? 'is-short') }}"{% if by_name %} data-site-name{% endif %}>{{ title }}</h1>
         {% if text %}<p class="head-lead">{{ text }}</p>{% endif %}
+        {% if start.more %}<div class="head-more">{{ start.more|raw }}</div>{% endif %}
         {% if shop %}
         <div class="head-facts">
             {% if page.header.place %}<span>{{ page.header.place }}</span>{% endif %}

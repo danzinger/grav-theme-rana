@@ -64,6 +64,51 @@ final class Colours
         return $css;
     }
 
+    /** The variables of css-compiled/main.min.css, the Classic look, for this colour. White text stays readable on it */
+    public static function classic(string $colour): string
+    {
+        [$light, $chroma, $hue] = self::toOklch($colour);
+        // How much lighter than the main colour the surfaces with white text are
+        $above = ['main' => 0, 'main-press' => 0.035, 'main-bar' => 0.055, 'main-hover' => 0.075];
+        $light = max(0.28, min(0.6, $light));
+        $c = static function (float $most) use ($chroma): float { return min($most, $chroma * $most / 0.1); };
+        $air = self::toHex(0.91, $c(0.03), $hue);
+        while ($light > 0.28 && (self::contrast(self::toHex($light + 0.075, $chroma, $hue), '#ffffff') < 4.5
+            || self::contrast(self::toHex($light, $chroma, $hue), $air) < 4.5)) {
+            $light -= 0.005;
+        }
+        $values = array_map(static function (float $more) use ($light, $chroma, $hue): string {
+            return self::toHex($light + $more, $chroma, $hue);
+        }, $above);
+        $values += [
+            'main-link' => $values['main-hover'],
+            'main-deep' => self::toHex($light - 0.1, $chroma, $hue),
+            'main-soft' => self::toHex(0.72, $c(0.09), $hue),
+            'main-pale' => self::toHex(0.85, $c(0.05), $hue),
+            'main-air' => $air
+        ];
+        $css = '';
+        foreach ($values as $name => $value) {
+            $css .= "--$name:$value;";
+        }
+
+        return $css;
+    }
+
+    /** Contrast of two colours as in WCAG, 1 to 21 */
+    public static function contrast(string $one, string $two): float
+    {
+        $light = array_map(static function (string $colour): float {
+            $v = array_map(static function (string $part): float {
+                $v = hexdec($part) / 255;
+                return $v <= 0.04045 ? $v / 12.92 : (($v + 0.055) / 1.055) ** 2.4;
+            }, str_split(substr($colour, 1), 2));
+            return 0.2126 * $v[0] + 0.7152 * $v[1] + 0.0722 * $v[2];
+        }, [$one, $two]);
+
+        return (max($light) + 0.05) / (min($light) + 0.05);
+    }
+
     /** Light and dark #rrggbb surface colors for mobile browser chrome */
     public static function chromeColors(string $colour): array
     {

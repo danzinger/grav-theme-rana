@@ -5,13 +5,16 @@ use Grav\Common\Data\Data;
 use Grav\Common\Page\Interfaces\PageInterface;
 use Grav\Common\Theme;
 use Grav\Common\Yaml;
+use Grav\Common\Utils;
 use Grav\Theme\Rana\Colours;
+use Grav\Theme\Rana\Pictures;
 use Grav\Theme\Rana\Setup;
 use Grav\Theme\Rana\Start;
 use RocketTheme\Toolbox\Event\Event;
 use Twig\TwigFunction;
 
 require_once __DIR__ . '/classes/Colours.php';
+require_once __DIR__ . '/classes/Pictures.php';
 require_once __DIR__ . '/classes/Setup.php';
 require_once __DIR__ . '/classes/Start.php';
 
@@ -23,6 +26,7 @@ class Rana extends Theme
             'onThemeInitialized' => ['onThemeInitialized', 100],
             'onAdminTwigTemplatePaths' => ['onAdminTwigTemplatePaths', 0],
             'onAdminSave' => ['onAdminSave', 0],
+            'onPageContentProcessed' => ['onPageContentProcessed', 0],
             'onTwigInitialized' => ['onTwigInitialized', 0],
             'onTwigSiteVariables' => ['onTwigSiteVariables', 0]
         ];
@@ -82,14 +86,38 @@ class Rana extends Theme
     {
         $object = $event['object'];
         $file = $object instanceof Data ? $object->file() : null;
-        if ($file && substr(str_replace('\\', '/', $file->filename()), -17) === '/themes/rana.yaml') {
+        if ($file && Utils::endsWith(str_replace('\\', '/', $file->filename()), '/themes/rana.yaml')) {
             Setup::save($object, 'rana');
+        }
+    }
+
+    public function onPageContentProcessed(Event $event)
+    {
+        if (!$this->isAdmin()) {
+            // Classic is left as it is: its own CSS may not expect a size
+            $site = $this->config->get('theme.look', 'pond') === 'classic' ? null : $this->grav['uri']->rootUrl(false);
+            $event['page']->setRawContent(Pictures::lazy((string)$event['page']->getRawContent(), $site));
         }
     }
 
     public function onTwigInitialized()
     {
         $this->grav['twig']->twig()->addFunction(new TwigFunction('rana_start', [$this, 'start']));
+        $this->grav['twig']->twig()->addFunction(new TwigFunction('rana_module', [$this, 'module']));
+    }
+
+    /** The text of a module: its heading, a second heading right below it, and everything else */
+    public function module(string $html): array
+    {
+        $html = trim($html);
+        $module = ['title' => '', 'line' => '', 'text' => $html];
+        if (preg_match('~^<h([12])\b[^>]*>(.*?)</h\1>\s*(?:<h([23])\b[^>]*>(.*?)</h\3>)?~is', $html, $found)) {
+            // A heading is bold anyway
+            $plain = static function (string $text): string { return trim(preg_replace('~</?(?:strong|b)\b[^>]*>~i', '', $text)); };
+            $module = ['title' => $plain($found[2]), 'line' => $plain($found[4] ?? ''), 'text' => trim(substr($html, strlen($found[0])))];
+        }
+
+        return $module;
     }
 
     /** The text of the start page as title, photo and sections. Pictures of the page come with their file */
@@ -133,7 +161,12 @@ class Rana extends Theme
 
     public function onTwigSiteVariables()
     {
-        if ($this->isAdmin() || $this->config->get('theme.look', 'pond') === 'classic') {
+        if ($this->isAdmin()) {
+            return;
+        }
+        if ($this->config->get('theme.look', 'pond') === 'classic') {
+            $colour = $this->config->get('theme.palette') === 'own' ? Colours::read($this->config->get('theme.own_color')) : '';
+            $this->grav['twig']->twig_vars['rana'] = ['colours' => $colour === '' ? '' : Colours::classic($colour)];
             return;
         }
 
@@ -200,7 +233,7 @@ class Rana extends Theme
             ? Colours::chromeColors($colour)
             : ['light' => $swatches[$palette]['light'] ?? '#6fb7bd', 'dark' => $swatches[$palette]['dark'] ?? '#082026'];
 
-        $scene = (string)$this->config->get('theme.scene', 'pond');
+        $scene = (string)($this->nearest($chain, 'scene') ?: $this->config->get('theme.scene', 'pond'));
         if (!in_array($scene, ['pond', 'water', 'clean'], true)) {
             $scene = 'pond';
         }
@@ -218,7 +251,7 @@ class Rana extends Theme
         }
 
         $this->grav['twig']->twig_vars['rana'] = [
-            'version' => '2.4.1',
+            'version' => $this->version(),
             'root' => $start,
             'mini' => $mini,
             'home' => $home,
@@ -239,6 +272,14 @@ class Rana extends Theme
             'previous' => $previous,
             'next' => $next
         ];
+    }
+
+    /** Changes with every change of the stylesheets, so that no browser keeps an old one */
+    private function version(): string
+    {
+        $custom = __DIR__ . '/css/custom.css';
+
+        return dechex(max((int)filemtime(__DIR__ . '/css/pond.css'), is_file($custom) ? (int)filemtime($custom) : 0));
     }
 
     /** The name of the site. "Grav" is only the name of a site that nobody has given one yet */

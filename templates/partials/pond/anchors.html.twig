@@ -11,3 +11,8 @@
         <li><a href="{{ to }}#visit">{{ front.header.contact.title ?: 'THEME_RANA.VISIT'|t }}</a></li>
     {% endif %}
 {% endif %}
+{% if wide and not side and page.header.onpage_menu is not same as(false) %}
+    {% for module in modules %}
+        {% if module.header.visible is not same as(false) and module != hero %}<li><a href="#{{ module.menu|hyphenize }}">{{ module.menu }}</a></li>{% endif %}
+    {% endfor %}
+{% endif %}
